@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIGE - Iniciar sesión</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-[#f9f9fb] text-zinc-900 antialiased min-h-screen flex items-center justify-center">
+
+    <div class="bg-white border border-zinc-200 rounded-xl p-8 w-full max-w-sm shadow-sm">
+        <div class="text-center mb-8">
+            <h1 class="font-semibold text-2xl tracking-tight mb-2">SIGE</h1>
+            <p class="text-sm text-zinc-500">Sistema Integrado de Gestión</p>
+        </div>
+
+        {% if form.errors %}
+        <div class="p-3 bg-amber-50 text-amber-700 border border-amber-200 rounded-lg text-sm mb-6 text-center font-medium">
+            Tus credenciales no son correctas.
+        </div>
+        {% endif %}
+
+        <form method="POST" class="space-y-5">
+            {% csrf_token %}
+            <div>
+                <label class="block text-sm font-medium text-zinc-700 mb-1" for="id_username">Usuario</label>
+                <input type="text" name="username" id="id_username" class="w-full border border-zinc-200 rounded-lg p-2 focus:ring-1 focus:ring-zinc-900 focus:border-zinc-900 outline-none transition-shadow" required autofocus>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-zinc-700 mb-1" for="id_password">Contraseña</label>
+                <input type="password" name="password" id="id_password" class="w-full border border-zinc-200 rounded-lg p-2 focus:ring-1 focus:ring-zinc-900 focus:border-zinc-900 outline-none transition-shadow" required>
+            </div>
+
+            <button type="submit" class="w-full bg-black text-white hover:bg-zinc-800 rounded-lg text-sm px-3.5 py-2 font-medium transition-colors mt-2">
+                Ingresar al sistema
+            </button>
+        </form>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

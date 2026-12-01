@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Credencial - {{ miembro.nombres }}{% endblock %}
+
+{% block content %}
+<!-- Interfaz web para impresión -->
+<div class="max-w-2xl mx-auto print:hidden mb-8">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <a href="{% url 'lista_miembros' %}" class="inline-flex items-center gap-2 text-sm text-zinc-500 hover:text-zinc-900 transition-colors">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            Volver al listado
+        </a>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{% url 'verificar_qr_miembro' %}?uuid={{ miembro.uuid }}" class="bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 rounded-lg text-sm px-3.5 py-2 font-medium transition-colors flex items-center gap-2">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
+                Probar en Verificador QR
+            </a>
+            <a href="{{ qr_data_uri }}" download="qr-{{ miembro.dni }}.png" class="bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 rounded-lg text-sm px-3.5 py-2 font-medium transition-colors flex items-center gap-2">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                Descargar QR
+            </a>
+            <button onclick="window.print()" class="bg-black text-white hover:bg-zinc-800 rounded-lg text-sm px-4 py-2 font-medium transition-colors flex items-center gap-2">
+                <i data-lucide="printer" class="w-4 h-4"></i>
+                Imprimir Credencial
+            </button>
+        </div>
+    </div>
+    <div class="p-4 bg-zinc-50 border border-zinc-200 rounded-lg text-sm text-zinc-600 flex items-start gap-3">
+        <i data-lucide="info" class="w-5 h-5 flex-shrink-0 text-zinc-400"></i>
+        <p>Asegúrate de ajustar los márgenes a "Ninguno" o "Mínimo" en las opciones de impresión de tu navegador para que la credencial mantenga sus proporciones correctas. El contenido de fondo ha sido ocultado para ahorrar tinta.</p>
+    </div>
+</div>
+
+<!-- Área de Credencial (Diseño para Impresión) -->
+<div class="print:m-0 print:p-0 mx-auto w-[8.5cm] h-[5.5cm] bg-white border border-zinc-300 rounded-xl overflow-hidden shadow-sm print:shadow-none flex flex-row">
+    
+    <!-- Zona de datos -->
+    <div class="flex-1 p-4 flex flex-col justify-between">
+        <div>
+            <div class="text-[10px] uppercase font-bold text-zinc-400 tracking-wider mb-1">Credencial Oficial</div>
+            <h3 class="text-base font-bold text-zinc-900 leading-tight">{{ miembro.nombres }}</h3>
+            <h3 class="text-base font-bold text-zinc-900 leading-tight">{{ miembro.apellidos }}</h3>
+        </div>
+        
+        <div class="space-y-1">
+            <div class="text-xs text-zinc-600"><span class="font-semibold text-zinc-900">DNI:</span> {{ miembro.dni }}</div>
+            <div class="text-xs text-zinc-600"><span class="font-semibold text-zinc-900">Filial:</span> {{ miembro.filial.nombre }}</div>
+        </div>
+    </div>
+    
+    <!-- Zona QR -->
+    <div class="w-[4cm] bg-zinc-50 border-l border-zinc-100 p-2 flex flex-col items-center justify-center">
+        <img src="{{ qr_data_uri }}" alt="Código QR del Miembro" class="w-24 h-24 mix-blend-multiply">
+        <div class="text-[8px] text-center text-zinc-400 mt-2">
+            Escanea para verificar
+        </div>
+    </div>
+
+</div>
+{% endblock %}

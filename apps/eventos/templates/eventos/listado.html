@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+
+{% block title %}Eventos y Asistencia{% endblock %}
+
+{% block content %}
+<div class="w-full print:hidden">
+    <!-- Banner Principal -->
+    <div class="-mx-8 -mt-8 mb-8 px-8 py-6 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2.5 mb-1.5">
+                    <span class="text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">
+                        Agenda Institucional
+                    </span>
+                    <span class="text-xs text-zinc-400">
+                        {{ total_eventos }} eventos registrados
+                    </span>
+                </div>
+                <h2 class="text-2xl font-semibold tracking-tight text-white">Eventos y Control de Asistencia</h2>
+                <p class="text-sm text-zinc-400 mt-1">Programación de actividades por filial, acreditación manual o por QR, estadísticas y recordatorios por correo.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+                <a href="{% url 'historial_asistencia' %}" class="bg-zinc-800 border border-zinc-700 text-zinc-100 hover:bg-zinc-700 rounded-lg text-xs font-semibold px-3.5 py-2.5 transition-colors flex items-center gap-2">
+                    <i data-lucide="history" class="w-4 h-4"></i>
+                    Historial de Asistencia
+                </a>
+                <a href="{% url 'reportes_eventos' %}" class="bg-zinc-800 border border-zinc-700 text-zinc-100 hover:bg-zinc-700 rounded-lg text-xs font-semibold px-3.5 py-2.5 transition-colors flex items-center gap-2">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                    Reportes
+                </a>
+                {% if puede_editar %}
+                <a href="{% url 'crear_evento' %}" class="bg-white text-zinc-900 hover:bg-zinc-200 rounded-lg text-xs font-semibold px-3.5 py-2.5 transition-colors flex items-center gap-2 shadow-sm">
+                    <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                    Nuevo Evento
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-900 rounded-xl p-4 shadow-sm">
+            <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider block">Programados</span>
+            <p class="text-2xl font-bold text-zinc-900 mt-1">{{ programados_count }}</p>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Eventos activos en agenda</p>
+        </div>
+        <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-700 rounded-xl p-4 shadow-sm">
+            <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider block">Realizados</span>
+            <p class="text-2xl font-bold text-zinc-900 mt-1">{{ realizados_count }}</p>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Actividades concluidas</p>
+        </div>
+        <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-500 rounded-xl p-4 shadow-sm">
+            <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider block">Eventos Anteriores</span>
+            <p class="text-2xl font-bold text-zinc-900 mt-1">{{ anteriores_count }}</p>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Historial de fechas pasadas</p>
+        </div>
+        <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-300 rounded-xl p-4 shadow-sm">
+            <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider block">Cancelados</span>
+            <p class="text-2xl font-bold text-zinc-900 mt-1">{{ cancelados_count }}</p>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Suspendidos con registro</p>
+        </div>
+    </div>
+
+    <!-- Pestañas rápidas: Todos / Próximos / Eventos Anteriores -->
+    <div class="flex flex-wrap items-center gap-2 mb-4">
+        <a href="{% url 'lista_eventos' %}?vista=todos" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors {% if vista == 'todos' %}bg-zinc-900 text-white border-zinc-900{% else %}bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-50{% endif %}">
+            Todos los Eventos
+        </a>
+        <a href="{% url 'lista_eventos' %}?vista=proximos" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors {% if vista == 'proximos' %}bg-zinc-900 text-white border-zinc-900{% else %}bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-50{% endif %}">
+            Próximos Programados
+        </a>
+        <a href="{% url 'lista_eventos' %}?vista=anteriores" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors {% if vista == 'anteriores' %}bg-zinc-900 text-white border-zinc-900{% else %}bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-50{% endif %}">
+            Eventos Anteriores
+        </a>
+    </div>
+
+    <!-- Filtros -->
+    <div class="bg-white border border-zinc-200 rounded-xl p-4 mb-6 shadow-sm">
+        <form method="GET" class="flex flex-wrap items-center gap-3">
+            <input type="hidden" name="vista" value="{{ vista }}">
+            <div class="relative flex-1 min-w-[200px]">
+                <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"></i>
+                <input type="text" name="q" value="{{ query }}" placeholder="Buscar por nombre o descripción..."
+                       class="w-full pl-9 pr-3 py-2 text-sm border border-zinc-200 rounded-lg focus:ring-1 focus:ring-zinc-900 outline-none">
+            </div>
+
+            <div class="min-w-[170px]">
+                <select name="filial" class="w-full py-2 px-3 text-sm border border-zinc-200 rounded-lg bg-white text-zinc-700 outline-none">
+                    <option value="">Todas las Filiales</option>
+                    {% for f in filiales %}
+                        <option value="{{ f.id }}" {% if filial_id == f.id|stringformat:"s" %}selected{% endif %}>{{ f.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="min-w-[150px]">
+                <select name="estado" class="w-full py-2 px-3 text-sm border border-zinc-200 rounded-lg bg-white text-zinc-700 outline-none">
+                    <option value="">Todos los Estados</option>
+                    <option value="PROGRAMADO" {% if estado_filtro == 'PROGRAMADO' %}selected{% endif %}>Programado</option>
+                    <option value="REALIZADO" {% if estado_filtro == 'REALIZADO' %}selected{% endif %}>Realizado</option>
+                    <option value="CANCELADO" {% if estado_filtro == 'CANCELADO' %}selected{% endif %}>Cancelado</option>
+                </select>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <span class="text-xs text-zinc-500">Desde:</span>
+                <input type="date" name="desde" value="{{ desde_str }}" class="py-2 px-2.5 text-sm border border-zinc-200 rounded-lg outline-none">
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <span class="text-xs text-zinc-500">Hasta:</span>
+                <input type="date" name="hasta" value="{{ hasta_str }}" class="py-2 px-2.5 text-sm border border-zinc-200 rounded-lg outline-none">
+            </div>
+
+            <button type="submit" class="bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg text-sm px-4 py-2 font-medium transition-colors">
+                Filtrar
+            </button>
+            {% if query or filial_id or estado_filtro or desde_str or hasta_str or vista != 'todos' %}
+            <a href="{% url 'lista_eventos' %}" class="text-xs text-zinc-500 hover:text-zinc-900 font-medium px-2 py-2">
+                Limpiar
+            </a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Tabla de Eventos -->
+    <div class="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-zinc-50/70">
+                    <th class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3.5 px-6 border-b border-zinc-200">Evento</th>
+                    <th class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3.5 px-6 border-b border-zinc-200">Fecha y Horario</th>
+                    <th class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3.5 px-6 border-b border-zinc-200">Filial / Responsable</th>
+                    <th class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3.5 px-6 border-b border-zinc-200 text-center">Asistencia</th>
+                    <th class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3.5 px-6 border-b border-zinc-200 text-center">Estado</th>
+                    <th class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3.5 px-6 border-b border-zinc-200 text-right">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ev in eventos %}
+                <tr class="hover:bg-zinc-50/80 transition-colors">
+                    <td class="py-3.5 px-6 border-b border-zinc-100">
+                        <a href="{% url 'detalle_evento' id=ev.id %}" class="text-sm font-semibold text-zinc-900 hover:underline">{{ ev.nombre }}</a>
+                        {% if ev.descripcion %}
+                            <p class="text-xs text-zinc-500 truncate max-w-[260px] mt-0.5">{{ ev.descripcion }}</p>
+                        {% endif %}
+                    </td>
+                    <td class="py-3.5 px-6 border-b border-zinc-100 text-xs text-zinc-700 font-mono">
+                        <span class="font-semibold text-zinc-900 block">{{ ev.fecha_inicio|date:"d/m/Y H:i" }} hs</span>
+                        {% if ev.fecha_fin %}
+                            <span class="text-zinc-500">Fin: {{ ev.fecha_fin|date:"d/m/Y H:i" }} hs</span>
+                        {% endif %}
+                    </td>
+                    <td class="py-3.5 px-6 border-b border-zinc-100">
+                        <span class="text-sm text-zinc-800 block">{{ ev.filial.nombre }}</span>
+                        <span class="text-xs text-zinc-500">Resp: @{{ ev.responsable.username }}</span>
+                    </td>
+                    <td class="py-3.5 px-6 border-b border-zinc-100 text-center text-xs">
+                        {% if ev.total_asistencias > 0 %}
+                            <span class="font-semibold text-zinc-900">{{ ev.presentes_count }} P</span>
+                            <span class="text-zinc-400">·</span>
+                            <span class="text-zinc-600">{{ ev.tardes_count }} T</span>
+                            <span class="text-zinc-400">·</span>
+                            <span class="text-zinc-500">{{ ev.ausentes_count }} A</span>
+                        {% else %}
+                            <span class="text-zinc-400">Sin registros</span>
+                        {% endif %}
+                    </td>
+                    <td class="py-3.5 px-6 border-b border-zinc-100 text-center">
+                        {% if ev.estado == 'PROGRAMADO' %}
+                            <span class="bg-zinc-900 text-white text-xs px-2.5 py-0.5 rounded-full font-medium">PROGRAMADO</span>
+                        {% elif ev.estado == 'REALIZADO' %}
+                            <span class="bg-zinc-200 text-zinc-800 text-xs px-2.5 py-0.5 rounded-full font-medium">REALIZADO</span>
+                        {% else %}
+                            <span class="bg-zinc-100 text-zinc-500 border border-zinc-200 text-xs px-2.5 py-0.5 rounded-full font-medium">CANCELADO</span>
+                        {% endif %}
+                    </td>
+                    <td class="py-3.5 px-6 border-b border-zinc-100 text-right space-x-1.5">
+                        <a href="{% url 'detalle_evento' id=ev.id %}" class="inline-flex items-center gap-1 text-xs font-medium text-zinc-700 bg-white border border-zinc-200 hover:bg-zinc-50 px-2.5 py-1.5 rounded-lg transition-colors">
+                            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                            Ver
+                        </a>
+                        {% if puede_editar and ev.estado == 'PROGRAMADO' %}
+                        <a href="{% url 'asistencia_qr' id=ev.id %}" class="inline-flex items-center gap-1 text-xs font-medium text-zinc-700 bg-white border border-zinc-200 hover:bg-zinc-50 px-2.5 py-1.5 rounded-lg transition-colors" title="Acreditar con QR">
+                            <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+                            QR
+                        </a>
+                        <a href="{% url 'asistencia_manual' id=ev.id %}" class="inline-flex items-center gap-1 text-xs font-medium text-zinc-700 bg-white border border-zinc-200 hover:bg-zinc-50 px-2.5 py-1.5 rounded-lg transition-colors" title="Planilla manual">
+                            <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i>
+                            Lista
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="py-8 text-center text-sm text-zinc-500">
+                        No se encontraron eventos con los criterios seleccionados.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

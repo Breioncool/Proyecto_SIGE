@@ -1,0 +1,520 @@
+{% extends 'base.html' %}
+
+{% block title %}Asistencia Manual - {{ evento.nombre }}{% endblock %}
+
+{% block content %}
+<div class="w-full print:hidden">
+    <!-- Banner Superior -->
+    <div class="-mx-8 -mt-8 mb-8 px-8 py-6 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2.5 mb-1.5">
+                    <a href="{% url 'detalle_evento' id=evento.id %}" class="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition-colors bg-zinc-800 border border-zinc-700 px-2.5 py-1 rounded">
+                        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                        Volver al Evento
+                    </a>
+                    <span class="text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">
+                        Filial organizadora: {{ evento.filial.nombre }}
+                    </span>
+                </div>
+                <h2 class="text-2xl font-semibold tracking-tight text-white">Registro Manual de Asistencia</h2>
+                <p class="text-sm text-zinc-400 mt-1">{{ evento.nombre }} · {{ evento.fecha_inicio|date:"d/m/Y H:i" }} hs</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <a href="{% url 'asistencia_qr' id=evento.id %}" class="bg-zinc-800 border border-zinc-700 text-zinc-100 hover:bg-zinc-700 rounded-lg text-xs font-semibold px-3.5 py-2.5 transition-colors flex items-center gap-2">
+                    <i data-lucide="qr-code" class="w-4 h-4"></i>
+                    Ir a Escaneo QR
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resumen actual del evento (base: miembros activos de la filial) -->
+    <div class="grid grid-cols-2 sm:grid-cols-6 gap-4 mb-4">
+        <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-900 rounded-xl p-4 shadow-sm">
+            <span class="text-xs font-semibold text-zinc-500 uppercase block">Presentes</span>
+            <p class="text-2xl font-bold text-zinc-900 mt-0.5">{{ resumen.presentes }}</p>
+        </div>
+        <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-700 rounded-xl p-4 shadow-sm">
+            <span class="text-xs font-semibold text-zinc-500 uppercase block">Tardanzas</span>
+            <p class="text-2xl font-bold text-zinc-900 mt-0.5">{{ resumen.tardes }}</p>
+        </div>
+        <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-500 rounded-xl p-4 shadow-sm">
+            <span class="text-xs font-semibold text-zinc-500 uppercase block">Justificados</span>
+            <p class="text-2xl font-bold text-zinc-900 mt-0.5">{{ resumen.justificados }}</p>
+        </div>
+        <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-300 rounded-xl p-4 shadow-sm">
+            <span class="text-xs font-semibold text-zinc-500 uppercase block">Ausentes</span>
+            <p class="text-2xl font-bold text-zinc-900 mt-0.5">{{ resumen.ausentes }}</p>
+        </div>
+        <div class="bg-white border border-zinc-200 border-l-4 border-l-amber-400 rounded-xl p-4 shadow-sm">
+            <span class="text-xs font-semibold text-zinc-500 uppercase block">Pendientes</span>
+            <p class="text-2xl font-bold text-zinc-900 mt-0.5">{{ resumen.pendientes }}</p>
+        </div>
+        <div class="bg-zinc-900 text-white rounded-xl p-4 shadow-sm col-span-2 sm:col-span-1">
+            <span class="text-xs font-semibold text-zinc-400 uppercase block">% Asistencia</span>
+            <p class="text-2xl font-bold font-mono text-white mt-0.5">{{ resumen.porcentaje_asistencia }}%</p>
+            <p class="text-[11px] text-zinc-400 mt-0.5">{{ resumen.asistentes_efectivos }} de {{ resumen.base_calculo }} activos</p>
+        </div>
+    </div>
+
+    <!-- Indicadores por Categoría -->
+    <div class="flex flex-wrap items-center gap-2.5 mb-8 text-xs">
+        <span class="px-3 py-1.5 rounded-lg bg-white border border-zinc-200 text-zinc-800 font-medium">
+            Miembros de la filial: <strong>{{ resumen.locales_count }}</strong>
+        </span>
+        <span class="px-3 py-1.5 rounded-lg bg-white border border-zinc-200 text-zinc-800 font-medium">
+            Miembros de otras filiales: <strong>{{ resumen.otras_filiales_count }}</strong>
+        </span>
+        <span class="px-3 py-1.5 rounded-lg bg-white border border-zinc-200 text-zinc-800 font-medium">
+            Visitantes no registrados: <strong>{{ resumen.visitantes_count }}</strong>
+        </span>
+    </div>
+
+    <!-- Panel Superior en 2 Columnas: 1) Buscador de Miembros (Todas las filiales) y 2) Alta de Visitante -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8 items-start">
+        <!-- Buscador Rápido de Miembros (Propios o de Otra Filial) -->
+        <div class="bg-white border border-zinc-200 rounded-xl p-5 shadow-sm">
+            <div class="flex items-center gap-3 mb-3 pb-3 border-b border-zinc-100">
+                <div class="w-9 h-9 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-800">
+                    <i data-lucide="search" class="w-4 h-4"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-semibold text-zinc-900">Buscar y Registrar Miembro</h3>
+                    <p class="text-xs text-zinc-500">Busca por nombre, apellido o DNI (incluye miembros de esta u otras filiales).</p>
+                </div>
+            </div>
+
+            <form method="GET" class="flex items-center gap-2 mb-3">
+                <input type="text"
+                       id="input-buscador-miembros"
+                       name="buscar"
+                       value="{{ buscar_texto }}"
+                       autocomplete="off"
+                       placeholder="Escribe nombre, apellido o DNI para buscar..."
+                       class="flex-1 border border-zinc-200 rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-zinc-900 focus:border-zinc-900 outline-none">
+                <button type="submit" class="bg-zinc-100 border border-zinc-200 hover:bg-zinc-200 text-zinc-800 rounded-lg text-xs font-semibold px-3 py-2.5 transition-colors">
+                    Buscar
+                </button>
+            </form>
+
+            <!-- Contenedor de resultados dinámicos mientras se escribe -->
+            <div id="contenedor-resultados-dinamicos" class="space-y-2 max-h-72 overflow-y-auto">
+                {% for item in resultados_busqueda %}
+                <div class="p-3 border border-zinc-200 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-zinc-50/70">
+                    <div>
+                        <p class="text-sm font-semibold text-zinc-900">
+                            {{ item.miembro.apellidos }}, {{ item.miembro.nombres }}
+                            <span class="text-xs font-mono text-zinc-500 ml-1">({{ item.miembro.dni }})</span>
+                        </p>
+                        {% if item.es_filial_evento %}
+                            <span class="inline-block mt-0.5 text-[11px] font-semibold bg-zinc-900 text-white px-2 py-0.5 rounded">
+                                Filial del evento: {{ item.miembro.filial.nombre }}
+                            </span>
+                        {% else %}
+                            <span class="inline-block mt-0.5 text-[11px] font-semibold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded">
+                                Otra filial: {{ item.miembro.filial.nombre }}
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    {% if item.asistencia %}
+                        <span class="text-xs font-semibold text-zinc-600 bg-zinc-200/80 px-2.5 py-1 rounded-lg">
+                            Ya registrado ({{ item.asistencia.get_estado_display }})
+                        </span>
+                    {% else %}
+                        <form method="POST" class="flex items-center gap-1.5">
+                            {% csrf_token %}
+                            <input type="hidden" name="accion" value="registrar_miembro_individual">
+                            <input type="hidden" name="miembro_id" value="{{ item.miembro.id }}">
+                            <select name="estado" class="border border-zinc-200 rounded-lg px-2 py-1 text-xs bg-white">
+                                <option value="PRESENTE">Presente</option>
+                                <option value="TARDE">Tarde</option>
+                                <option value="JUSTIFICADO">Justificado</option>
+                                <option value="AUSENTE">Ausente</option>
+                            </select>
+                            <button type="submit" class="bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg text-xs font-semibold px-3 py-1.5 transition-colors">
+                                Registrar
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Formulario Rápido para Visitante no Registrado -->
+        <div class="bg-white border border-zinc-200 rounded-xl p-5 shadow-sm">
+            <div class="flex items-center gap-3 mb-3 pb-3 border-b border-zinc-100">
+                <div class="w-9 h-9 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-800">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-semibold text-zinc-900">Registrar Visitante no Empadronado</h3>
+                    <p class="text-xs text-zinc-500">Acredita asistentes externos como VISITANTE sin darlos de alta como miembros.</p>
+                </div>
+            </div>
+
+            <form method="POST" class="space-y-3">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="registrar_visitante">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-700 mb-1">Nombre(s) *</label>
+                        {{ visitante_form.visitante_nombres }}
+                        {% if visitante_form.visitante_nombres.errors %}
+                            <p class="text-xs text-red-600 mt-1">{{ visitante_form.visitante_nombres.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-700 mb-1">Apellido(s) *</label>
+                        {{ visitante_form.visitante_apellidos }}
+                        {% if visitante_form.visitante_apellidos.errors %}
+                            <p class="text-xs text-red-600 mt-1">{{ visitante_form.visitante_apellidos.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-700 mb-1">Estado</label>
+                        {{ visitante_form.estado }}
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-medium text-zinc-700 mb-1">Observación (opcional)</label>
+                        {{ visitante_form.observacion }}
+                    </div>
+                </div>
+
+                <div class="flex justify-end pt-1">
+                    <button type="submit" class="bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg text-xs font-semibold px-4 py-2 transition-colors flex items-center gap-1.5">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        Agregar Visitante
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Formulario General de Planilla con las 3 Categorías Diferenciadas -->
+    <form method="POST" class="space-y-8">
+        {% csrf_token %}
+
+        <!-- CATEGORÍA 1: MIEMBROS DE LA FILIAL ORGANIZADORA -->
+        <div class="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm">
+            <div class="p-4 border-b border-zinc-200 flex flex-wrap items-center justify-between gap-3 bg-zinc-50/60">
+                <div>
+                    <h3 class="text-base font-semibold text-zinc-900">1. Miembros de la filial ({{ evento.filial.nombre }})</h3>
+                    <p class="text-xs text-zinc-500">Padrón activo de la filial organizadora del evento.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <input type="text"
+                           id="filtro-tabla-local"
+                           placeholder="Filtrar lista local..."
+                           class="border border-zinc-200 rounded-lg px-3 py-1.5 text-xs bg-white outline-none focus:ring-1 focus:ring-zinc-900">
+                    <button type="button" onclick="marcarTodos('PRESENTE')" class="text-xs bg-white border border-zinc-200 hover:bg-zinc-100 text-zinc-800 px-3 py-1.5 rounded-lg font-medium transition-colors">
+                        Marcar todos Presente
+                    </button>
+                    <button type="submit" name="accion" value="finalizar_asistencia" class="bg-amber-600 text-white hover:bg-amber-700 rounded-lg text-xs font-semibold px-3.5 py-2 transition-colors flex items-center gap-1.5" title="Convierte en AUSENTE a todos los miembros pendientes de la filial">
+                        <i data-lucide="check-square" class="w-3.5 h-3.5"></i>
+                        Finalizar asistencia
+                    </button>
+                    <button type="submit" name="accion" value="guardar_planilla" class="bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg text-xs font-semibold px-4 py-2 transition-colors flex items-center gap-1.5">
+                        <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                        Guardar Cambios
+                    </button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-zinc-50/70">
+                            <th class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3 px-6 border-b border-zinc-200">DNI</th>
+                            <th class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3 px-6 border-b border-zinc-200">Miembro</th>
+                            <th class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3 px-6 border-b border-zinc-200">Estado de Asistencia</th>
+                            <th class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3 px-6 border-b border-zinc-200">Observación (Opcional)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-miembros-locales">
+                        {% for fila in filas_miembros %}
+                        <tr class="fila-local hover:bg-zinc-50/60 border-b border-zinc-100 last:border-none"
+                            data-texto="{{ fila.miembro.apellidos|lower }} {{ fila.miembro.nombres|lower }} {{ fila.miembro.dni|lower }}">
+                            <td class="py-3 px-6 text-xs font-mono font-semibold text-zinc-800">{{ fila.miembro.dni }}</td>
+                            <td class="py-3 px-6">
+                                <span class="text-sm font-medium text-zinc-900">{{ fila.miembro.apellidos }}, {{ fila.miembro.nombres }}</span>
+                                <span class="block text-[11px] text-zinc-400">{{ fila.miembro.filial.nombre }}</span>
+                                {% if fila.asistencia and fila.asistencia.metodo_registro == 'QR' %}
+                                    <span class="inline-block mt-0.5 text-[10px] font-semibold bg-zinc-200 text-zinc-800 px-2 py-0.5 rounded-full">QR</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-3 px-6">
+                                <div class="flex flex-wrap items-center gap-2.5 text-xs">
+                                    {% for cod, label in estados_choices %}
+                                    <label class="inline-flex items-center gap-1.5 cursor-pointer select-none px-2.5 py-1 rounded-lg border border-zinc-200 hover:bg-zinc-50">
+                                        <input type="radio"
+                                               name="estado_{{ fila.miembro.id }}"
+                                               value="{{ cod }}"
+                                               class="radio-asistencia text-zinc-900 focus:ring-zinc-900"
+                                               data-miembro="{{ fila.miembro.id }}"
+                                               {% if fila.estado_actual == cod %}checked{% endif %}>
+                                        <span class="font-medium text-zinc-800">{{ label }}</span>
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                            </td>
+                            <td class="py-3 px-6">
+                                <input type="text"
+                                       name="observacion_{{ fila.miembro.id }}"
+                                       value="{{ fila.observacion_actual }}"
+                                       placeholder="Ej: Justificó por trabajo"
+                                       class="w-full border border-zinc-200 rounded-lg px-2.5 py-1.5 text-xs focus:ring-1 focus:ring-zinc-900 outline-none">
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="py-8 text-center text-sm text-zinc-500">
+                                No hay miembros activos empadronados en la filial {{ evento.filial.nombre }}.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- CATEGORÍA 2: MIEMBROS DE OTRAS FILIALES -->
+        <div class="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm">
+            <div class="p-4 border-b border-zinc-200 bg-zinc-50/60 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-semibold text-zinc-900">2. Miembros de otras filiales ({{ asistencias_otras_filiales|length }})</h3>
+                    <p class="text-xs text-zinc-500">Miembros pertenecientes a otras sedes registrados en este evento mediante buscador o QR.</p>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-zinc-50/70">
+                            <th class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3 px-6 border-b border-zinc-200">DNI</th>
+                            <th class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3 px-6 border-b border-zinc-200">Miembro</th>
+                            <th class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3 px-6 border-b border-zinc-200">Filial de Pertenencia</th>
+                            <th class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3 px-6 border-b border-zinc-200">Estado</th>
+                            <th class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3 px-6 border-b border-zinc-200">Observación</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ext in asistencias_otras_filiales %}
+                        <tr class="hover:bg-zinc-50/60 border-b border-zinc-100 last:border-none">
+                            <td class="py-3 px-6 text-xs font-mono font-semibold text-zinc-800">{{ ext.miembro.dni }}</td>
+                            <td class="py-3 px-6 text-sm font-medium text-zinc-900">
+                                {{ ext.miembro.apellidos }}, {{ ext.miembro.nombres }}
+                                {% if ext.metodo_registro == 'QR' %}
+                                    <span class="ml-1.5 text-[10px] font-semibold bg-zinc-200 text-zinc-800 px-2 py-0.5 rounded-full">QR</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-3 px-6">
+                                <span class="inline-flex items-center text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded-full">
+                                    {{ ext.filial_display }}
+                                </span>
+                            </td>
+                            <td class="py-3 px-6">
+                                <select name="estado_asistencia_{{ ext.id }}" class="border border-zinc-200 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+                                    {% for cod, label in estados_choices %}
+                                        <option value="{{ cod }}" {% if ext.estado == cod %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td class="py-3 px-6">
+                                <input type="text"
+                                       name="observacion_asistencia_{{ ext.id }}"
+                                       value="{{ ext.observacion }}"
+                                       placeholder="Observación..."
+                                       class="w-full border border-zinc-200 rounded-lg px-2.5 py-1.5 text-xs outline-none">
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="py-6 text-center text-sm text-zinc-500">
+                                No hay miembros de otras filiales registrados en este evento. Usa el buscador superior o el lector QR para acreditarlos.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- CATEGORÍA 3: VISITANTES NO REGISTRADOS -->
+        <div class="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm">
+            <div class="p-4 border-b border-zinc-200 bg-zinc-50/60 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-semibold text-zinc-900">3. Visitantes no registrados ({{ asistencias_visitantes|length }})</h3>
+                    <p class="text-xs text-zinc-500">Personas asistentes identificadas como VISITANTE sin alta en el padrón de miembros.</p>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-zinc-50/70">
+                            <th class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3 px-6 border-b border-zinc-200">Categoría</th>
+                            <th class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3 px-6 border-b border-zinc-200">Apellido y Nombre</th>
+                            <th class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3 px-6 border-b border-zinc-200">Estado</th>
+                            <th class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3 px-6 border-b border-zinc-200">Observación</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for vis in asistencias_visitantes %}
+                        <tr class="hover:bg-zinc-50/60 border-b border-zinc-100 last:border-none">
+                            <td class="py-3 px-6">
+                                <span class="inline-flex items-center text-xs font-semibold bg-zinc-200 text-zinc-800 px-2.5 py-0.5 rounded-full">
+                                    VISITANTE
+                                </span>
+                            </td>
+                            <td class="py-3 px-6 text-sm font-medium text-zinc-900">{{ vis.nombre_completo }}</td>
+                            <td class="py-3 px-6">
+                                <select name="estado_asistencia_{{ vis.id }}" class="border border-zinc-200 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+                                    {% for cod, label in estados_choices %}
+                                        <option value="{{ cod }}" {% if vis.estado == cod %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td class="py-3 px-6">
+                                <input type="text"
+                                       name="observacion_asistencia_{{ vis.id }}"
+                                       value="{{ vis.observacion }}"
+                                       placeholder="Observación..."
+                                       class="w-full border border-zinc-200 rounded-lg px-2.5 py-1.5 text-xs outline-none">
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="py-6 text-center text-sm text-zinc-500">
+                                No se han registrado visitantes en este evento.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap justify-end gap-3">
+            <button type="submit" name="accion" value="finalizar_asistencia" class="bg-amber-600 text-white hover:bg-amber-700 rounded-lg text-sm font-semibold px-5 py-2.5 transition-colors flex items-center gap-2 shadow-sm">
+                <i data-lucide="check-square" class="w-4 h-4"></i>
+                Finalizar asistencia
+            </button>
+            <button type="submit" name="accion" value="guardar_planilla" class="bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg text-sm font-semibold px-6 py-2.5 transition-colors flex items-center gap-2 shadow-sm">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                Guardar Planilla Completa
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+    function marcarTodos(valor) {
+        document.querySelectorAll('input.radio-asistencia[value="' + valor + '"]').forEach(function (el) {
+            el.checked = true;
+        });
+    }
+
+    function marcarSinRegistroComoAusente() {
+        const ids = new Set();
+        document.querySelectorAll('input.radio-asistencia').forEach(function (el) {
+            ids.add(el.dataset.miembro);
+        });
+        ids.forEach(function (id) {
+            const marcado = document.querySelector('input[name="estado_' + id + '"]:checked');
+            if (!marcado) {
+                const ausente = document.querySelector('input[name="estado_' + id + '"][value="AUSENTE"]');
+                if (ausente) ausente.checked = true;
+            }
+        });
+    }
+
+    // Filtro instantáneo de la tabla local
+    (function () {
+        const inputFiltroLocal = document.getElementById('filtro-tabla-local');
+        if (inputFiltroLocal) {
+            inputFiltroLocal.addEventListener('input', function () {
+                const q = this.value.trim().toLowerCase();
+                document.querySelectorAll('#tbody-miembros-locales tr.fila-local').forEach(function (tr) {
+                    const txt = tr.getAttribute('data-texto') || '';
+                    tr.style.display = (!q || txt.indexOf(q) !== -1) ? '' : 'none';
+                });
+            });
+        }
+
+        // Buscador en vivo mientras se escribe (incluye miembros propios y de otras filiales)
+        const inputBuscador = document.getElementById('input-buscador-miembros');
+        const contenedor = document.getElementById('contenedor-resultados-dinamicos');
+        const csrfToken = '{{ csrf_token }}';
+        const urlBuscar = "{% url 'buscar_miembros_asistencia' id=evento.id %}";
+        let timer = null;
+
+        function escaparHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str || '';
+            return div.innerHTML;
+        }
+
+        function renderizarResultados(lista) {
+            if (!lista.length) {
+                contenedor.innerHTML = '<p class="text-xs text-zinc-500 py-2">No se encontraron miembros activos con ese nombre, apellido o DNI.</p>';
+                return;
+            }
+            contenedor.innerHTML = lista.map(function (m) {
+                const badgeFilial = m.es_filial_evento
+                    ? '<span class="inline-block mt-0.5 text-[11px] font-semibold bg-zinc-900 text-white px-2 py-0.5 rounded">Filial del evento: ' + escaparHtml(m.filial_nombre) + '</span>'
+                    : '<span class="inline-block mt-0.5 text-[11px] font-semibold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded">Otra filial: ' + escaparHtml(m.filial_nombre) + '</span>';
+
+                const accionHtml = m.ya_registrado
+                    ? '<span class="text-xs font-semibold text-zinc-600 bg-zinc-200/80 px-2.5 py-1 rounded-lg">Ya registrado (' + escaparHtml(m.estado_display) + ')</span>'
+                    : '<form method="POST" class="flex items-center gap-1.5">'
+                      + '<input type="hidden" name="csrfmiddlewaretoken" value="' + csrfToken + '">'
+                      + '<input type="hidden" name="accion" value="registrar_miembro_individual">'
+                      + '<input type="hidden" name="miembro_id" value="' + m.id + '">'
+                      + '<select name="estado" class="border border-zinc-200 rounded-lg px-2 py-1 text-xs bg-white">'
+                      + '<option value="PRESENTE">Presente</option>'
+                      + '<option value="TARDE">Tarde</option>'
+                      + '<option value="JUSTIFICADO">Justificado</option>'
+                      + '<option value="AUSENTE">Ausente</option>'
+                      + '</select>'
+                      + '<button type="submit" class="bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg text-xs font-semibold px-3 py-1.5 transition-colors">Registrar</button>'
+                      + '</form>';
+
+                return '<div class="p-3 border border-zinc-200 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-zinc-50/70">'
+                    + '<div>'
+                    + '<p class="text-sm font-semibold text-zinc-900">' + escaparHtml(m.apellidos) + ', ' + escaparHtml(m.nombres)
+                    + ' <span class="text-xs font-mono text-zinc-500 ml-1">(' + escaparHtml(m.dni) + ')</span></p>'
+                    + badgeFilial
+                    + '</div>'
+                    + accionHtml
+                    + '</div>';
+            }).join('');
+        }
+
+        if (inputBuscador && contenedor) {
+            inputBuscador.addEventListener('input', function () {
+                const texto = this.value.trim();
+                clearTimeout(timer);
+                if (!texto) {
+                    contenedor.innerHTML = '';
+                    return;
+                }
+                timer = setTimeout(function () {
+                    fetch(urlBuscar + '?q=' + encodeURIComponent(texto), {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    })
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) { renderizarResultados(data.resultados || []); })
+                    .catch(function () {});
+                }, 200);
+            });
+        }
+    })();
+</script>
+{% endblock %}

@@ -1,0 +1,350 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard Global{% endblock %}
+
+{% block content %}
+<div class="w-full print:hidden">
+    {% if error %}
+        <div class="p-4 bg-zinc-100 border border-zinc-300 text-zinc-800 rounded-xl text-sm mb-6 flex items-center justify-between">
+            <span>{{ error }}</span>
+            {% if request.user.is_superuser or rol == 'ADMINISTRADOR' %}
+                <a href="{% url 'crear_filial' %}" class="bg-zinc-900 text-white px-3 py-1.5 rounded-lg text-xs font-medium">Crear primera filial</a>
+            {% endif %}
+        </div>
+    {% else %}
+
+    <!-- Banner Principal a Todo el Ancho -->
+    <div class="-mx-8 -mt-8 mb-8 px-8 py-6 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2.5 mb-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded bg-zinc-800 text-zinc-200 border border-zinc-700">
+                        Rol: {{ rol }}
+                    </span>
+                    <span class="text-xs text-zinc-400 flex items-center gap-1">
+                        <i data-lucide="building-2" class="w-3.5 h-3.5"></i>
+                        {{ filial.nombre }}
+                    </span>
+                </div>
+                <h2 class="text-2xl font-semibold tracking-tight text-white">
+                    Bienvenido/a, {{ request.user.get_full_name|default:request.user.username }}
+                </h2>
+                <p class="text-sm text-zinc-400 mt-1">
+                    {% if rol == 'SECRETARIO' %}
+                        Panel operativo de Secretaría: Gestión de empadronamiento, fichas personales y credenciales QR.
+                    {% elif rol == 'TESORERO' %}
+                        Panel operativo de Tesorería: Control de saldo en caja, emisión de recibos y registro de egresos.
+                    {% elif rol == 'PASTOR' %}
+                        Panel de Supervisión Pastoral: Consulta ejecutiva de membresía y estado financiero de la filial.
+                    {% else %}
+                        Panel de Administración General: Supervisión integral de filiales, usuarios, membresía y finanzas.
+                    {% endif %}
+                </p>
+            </div>
+
+            <!-- Botones de Acción Rápida según Permisos de Escritura -->
+            <div class="flex flex-wrap items-center gap-2.5">
+                {% if request.user.is_superuser or rol == 'ADMINISTRADOR' or rol == 'SECRETARIO' %}
+                <a href="{% url 'alta_miembro' %}" class="bg-white text-zinc-900 hover:bg-zinc-200 rounded-lg text-xs font-semibold px-3.5 py-2.5 transition-colors flex items-center gap-2">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                    Nuevo Miembro
+                </a>
+                {% endif %}
+
+                {% if request.user.is_superuser or rol == 'ADMINISTRADOR' or rol == 'TESORERO' %}
+                <a href="{% url 'emitir_recibo' %}" class="bg-zinc-100 text-zinc-900 hover:bg-zinc-200 rounded-lg text-xs font-semibold px-3.5 py-2.5 transition-colors flex items-center gap-2">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    Emitir Recibo
+                </a>
+                <a href="{% url 'registrar_egreso' %}" class="bg-zinc-800 text-zinc-100 border border-zinc-700 hover:bg-zinc-700 rounded-lg text-xs font-semibold px-3.5 py-2.5 transition-colors flex items-center gap-2">
+                    <i data-lucide="minus-circle" class="w-4 h-4"></i>
+                    Registrar Egreso
+                </a>
+                {% endif %}
+
+                {% if request.user.is_superuser or rol == 'ADMINISTRADOR' %}
+                <a href="{% url 'panel_administracion' %}" class="bg-zinc-800 text-zinc-100 border border-zinc-700 hover:bg-zinc-700 rounded-lg text-xs font-semibold px-3.5 py-2.5 transition-colors flex items-center gap-2">
+                    <i data-lucide="settings" class="w-4 h-4"></i>
+                    Administración
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- BLOQUE EXCLUSIVO ADMINISTRADOR: Resumen de Infraestructura -->
+    {% if request.user.is_superuser or rol == 'ADMINISTRADOR' %}
+    <div class="mb-8">
+        <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-semibold text-zinc-800 uppercase tracking-wider flex items-center gap-2">
+                <i data-lucide="shield" class="w-4 h-4 text-zinc-900"></i>
+                Estado del Sistema (Vista Administrador)
+            </h3>
+            <a href="{% url 'panel_administracion' %}" class="text-xs font-medium text-zinc-600 hover:text-zinc-900">Ir al panel de administración &rarr;</a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-900 rounded-xl p-4 flex items-center justify-between shadow-sm">
+                <div>
+                    <p class="text-xs font-medium text-zinc-500 uppercase">Filiales / Anexos</p>
+                    <p class="text-2xl font-bold text-zinc-900 mt-0.5">{{ filiales_activas }} <span class="text-xs font-normal text-zinc-500">activas de {{ total_filiales }}</span></p>
+                </div>
+                <a href="{% url 'crear_filial' %}" class="text-xs font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-800 px-3 py-1.5 rounded-lg transition-colors">+ Nueva Filial</a>
+            </div>
+            <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-700 rounded-xl p-4 flex items-center justify-between shadow-sm">
+                <div>
+                    <p class="text-xs font-medium text-zinc-500 uppercase">Operadores y Usuarios</p>
+                    <p class="text-2xl font-bold text-zinc-900 mt-0.5">{{ usuarios_activos }} <span class="text-xs font-normal text-zinc-500">cuentas activas de {{ total_usuarios }}</span></p>
+                </div>
+                <a href="{% url 'crear_usuario' %}" class="text-xs font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-800 px-3 py-1.5 rounded-lg transition-colors">+ Nuevo Usuario</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- BLOQUE MEMBRESÍA: Visible para ADMINISTRADOR, SECRETARIO, PASTOR -->
+    {% if request.user.is_superuser or rol in 'ADMINISTRADOR,SECRETARIO,PASTOR' %}
+    <div class="mb-10">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h3 class="text-lg font-semibold text-zinc-900 flex items-center gap-2">
+                    <i data-lucide="users" class="w-5 h-5 text-zinc-800"></i>
+                    Resumen de Membresía
+                </h3>
+                <p class="text-xs text-zinc-500">Indicadores clave del padrón de miembros de {{ filial.nombre }}.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="{% url 'reportes_miembros' %}" class="text-xs font-semibold text-zinc-700 bg-white border border-zinc-200 hover:bg-zinc-50 px-3 py-1.5 rounded-lg transition-colors">
+                    Reportes y Censo &rarr;
+                </a>
+                <a href="{% url 'lista_miembros' %}" class="text-xs font-semibold text-zinc-700 bg-white border border-zinc-200 hover:bg-zinc-50 px-3 py-1.5 rounded-lg transition-colors">
+                    Ver padrón &rarr;
+                </a>
+            </div>
+        </div>
+
+        <!-- KPIs de Membresía en Blanco, Negro y Gris -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-6">
+            <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-900 rounded-xl p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Miembros Activos</span>
+                    <div class="w-8 h-8 rounded-lg bg-zinc-100 text-zinc-800 flex items-center justify-center">
+                        <i data-lucide="user-check" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <p class="text-3xl font-bold text-zinc-900">{{ miembros_activos }}</p>
+                <p class="text-xs text-zinc-600 font-medium mt-1">Habilitados para aportar y votar</p>
+            </div>
+
+            <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-700 rounded-xl p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Comisión Directiva</span>
+                    <div class="w-8 h-8 rounded-lg bg-zinc-100 text-zinc-800 flex items-center justify-center">
+                        <i data-lucide="award" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <p class="text-3xl font-bold text-zinc-900">{{ miembros_comision }}</p>
+                <p class="text-xs text-zinc-600 font-medium mt-1">Integrantes activos en directiva</p>
+            </div>
+
+            <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-400 rounded-xl p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Total Empadronados</span>
+                    <div class="w-8 h-8 rounded-lg bg-zinc-100 text-zinc-700 flex items-center justify-center">
+                        <i data-lucide="folder-kanban" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <p class="text-3xl font-bold text-zinc-900">{{ total_miembros }}</p>
+                <p class="text-xs text-zinc-500 mt-1">{{ miembros_inactivos }} inactivos · {{ miembros_fallecidos }} fallecidos</p>
+            </div>
+        </div>
+
+        <!-- Buscador Rápido y Últimos Miembros -->
+        <div class="bg-white border border-zinc-200 rounded-xl p-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 mb-4 border-b border-zinc-100">
+                <div>
+                    <h4 class="text-sm font-semibold text-zinc-900">Acceso Rápido y Últimos Miembros Registrados</h4>
+                    <p class="text-xs text-zinc-500">Busca directamente por DNI, apellido o UUID de credencial.</p>
+                </div>
+                <form action="{% url 'lista_miembros' %}" method="GET" class="flex items-center gap-2">
+                    <input type="text" name="q" placeholder="Buscar DNI, nombre o UUID..." class="border border-zinc-200 rounded-lg px-3 py-1.5 text-xs focus:ring-1 focus:ring-zinc-900 outline-none w-56">
+                    <button type="submit" class="bg-zinc-900 text-white hover:bg-zinc-800 text-xs font-medium px-3 py-1.5 rounded-lg transition-colors">
+                        Buscar
+                    </button>
+                </form>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr>
+                            <th class="text-xs font-medium text-zinc-400 pb-2">DNI</th>
+                            <th class="text-xs font-medium text-zinc-400 pb-2">Nombre Completo</th>
+                            <th class="text-xs font-medium text-zinc-400 pb-2">Estado</th>
+                            <th class="text-xs font-medium text-zinc-400 pb-2 text-right">Acciones Rápidas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in ultimos_miembros %}
+                        <tr class="border-t border-zinc-100 hover:bg-zinc-50/60">
+                            <td class="py-2.5 text-xs font-mono font-medium text-zinc-700">{{ m.dni }}</td>
+                            <td class="py-2.5 text-sm font-medium text-zinc-900">
+                                {{ m.apellidos }}, {{ m.nombres }}
+                                {% if m.es_comision_directiva %}
+                                    <span class="ml-1.5 text-[10px] font-semibold bg-zinc-200 text-zinc-800 px-2 py-0.5 rounded-full">Directiva</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-2.5">
+                                {% if m.estado == 'ACTIVO' %}
+                                    <span class="bg-zinc-900 text-white text-[10px] px-2 py-0.5 rounded-full font-medium">ACTIVO</span>
+                                {% elif m.estado == 'INACTIVO' %}
+                                    <span class="bg-zinc-200 text-zinc-700 text-[10px] px-2 py-0.5 rounded-full font-medium">INACTIVO</span>
+                                {% else %}
+                                    <span class="bg-zinc-100 text-zinc-500 border border-zinc-200 text-[10px] px-2 py-0.5 rounded-full font-medium">{{ m.estado }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-2.5 text-right space-x-2">
+                                <a href="{% url 'credencial_miembro' uuid=m.uuid %}" class="inline-flex items-center gap-1 text-xs text-zinc-600 hover:text-zinc-900 font-medium">
+                                    <i data-lucide="qr-code" class="w-3.5 h-3.5"></i> Credencial
+                                </a>
+                                {% if request.user.is_superuser or rol == 'ADMINISTRADOR' or rol == 'SECRETARIO' %}
+                                <a href="{% url 'modificar_miembro' uuid=m.uuid %}" class="inline-flex items-center gap-1 text-xs text-zinc-600 hover:text-zinc-900 font-medium">
+                                    <i data-lucide="edit-2" class="w-3.5 h-3.5"></i> Editar
+                                </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="py-4 text-center text-xs text-zinc-500">Aún no hay miembros registrados en esta filial.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- BLOQUE TESORERÍA: Visible para ADMINISTRADOR, TESORERO, PASTOR -->
+    {% if request.user.is_superuser or rol in 'ADMINISTRADOR,TESORERO,PASTOR' %}
+    <div class="mb-8">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h3 class="text-lg font-semibold text-zinc-900 flex items-center gap-2">
+                    <i data-lucide="wallet" class="w-5 h-5 text-zinc-800"></i>
+                    Resumen Financiero y Tesorería
+                </h3>
+                <p class="text-xs text-zinc-500">Balance operativo en tiempo real excluyendo recibos y egresos anulados.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="{% url 'reportes_tesoreria' %}" class="text-xs font-semibold text-zinc-700 bg-white border border-zinc-200 hover:bg-zinc-50 px-3 py-1.5 rounded-lg transition-colors">
+                    Reportes Financieros &rarr;
+                </a>
+                <a href="{% url 'dashboard_tesoreria' %}" class="text-xs font-semibold text-zinc-700 bg-white border border-zinc-200 hover:bg-zinc-50 px-3 py-1.5 rounded-lg transition-colors">
+                    Abrir Tesorería &rarr;
+                </a>
+            </div>
+        </div>
+
+        <!-- KPIs Financieros en Blanco, Negro y Gris -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-6">
+            <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-900 rounded-xl p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Saldo Operativo Actual</span>
+                    <div class="w-8 h-8 rounded-lg bg-zinc-100 text-zinc-900 flex items-center justify-center">
+                        <i data-lucide="wallet" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <p class="text-3xl font-bold text-zinc-900 font-mono">${{ saldo_operativo }}</p>
+                <p class="text-xs text-zinc-500 mt-1">Disponible neto en caja de la filial</p>
+            </div>
+
+            <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-700 rounded-xl p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Ingresos Válidos</span>
+                    <div class="w-8 h-8 rounded-lg bg-zinc-100 text-zinc-800 flex items-center justify-center">
+                        <i data-lucide="trending-up" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <p class="text-3xl font-bold text-zinc-900 font-mono">${{ total_ingresos }}</p>
+                <p class="text-xs text-zinc-600 font-medium mt-1">{{ cantidad_ingresos }} recibos emitidos vigentes</p>
+            </div>
+
+            <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-400 rounded-xl p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Egresos Registrados</span>
+                    <div class="w-8 h-8 rounded-lg bg-zinc-100 text-zinc-700 flex items-center justify-center">
+                        <i data-lucide="trending-down" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <p class="text-3xl font-bold text-zinc-900 font-mono">${{ total_egresos }}</p>
+                <p class="text-xs text-zinc-600 font-medium mt-1">{{ cantidad_egresos }} comprobantes de gasto activos</p>
+            </div>
+        </div>
+
+        <!-- Tablas de Últimos Movimientos Financieros -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white border border-zinc-200 rounded-xl p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-3 pb-2 border-b border-zinc-100">
+                    <h4 class="text-sm font-semibold text-zinc-900">Últimos Recibos Emitidos</h4>
+                    {% if request.user.is_superuser or rol == 'ADMINISTRADOR' or rol == 'TESORERO' %}
+                    <a href="{% url 'emitir_recibo' %}" class="text-xs font-semibold text-zinc-700 hover:text-zinc-900">+ Emitir recibo</a>
+                    {% endif %}
+                </div>
+                <table class="w-full text-left border-collapse">
+                    <tbody>
+                        {% for r in ultimos_ingresos %}
+                        <tr class="border-b border-zinc-100 last:border-none">
+                            <td class="py-2.5 text-xs font-mono text-zinc-500">#{{ r.numero_recibo }}</td>
+                            <td class="py-2.5 text-xs font-medium text-zinc-900">{{ r.get_concepto_display }}</td>
+                            <td class="py-2.5 text-xs font-mono font-semibold text-zinc-900 text-right">${{ r.monto }}</td>
+                            <td class="py-2.5 text-right">
+                                {% if r.estado == 'EMITIDO' %}
+                                    <span class="bg-zinc-900 text-white text-[10px] px-2 py-0.5 rounded-full font-medium">EMITIDO</span>
+                                {% else %}
+                                    <span class="bg-zinc-100 text-zinc-500 text-[10px] px-2 py-0.5 rounded-full font-medium">ANULADO</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="py-4 text-center text-xs text-zinc-500">Sin ingresos registrados aún.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="bg-white border border-zinc-200 rounded-xl p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-3 pb-2 border-b border-zinc-100">
+                    <h4 class="text-sm font-semibold text-zinc-900">Últimos Egresos</h4>
+                    {% if request.user.is_superuser or rol == 'ADMINISTRADOR' or rol == 'TESORERO' %}
+                    <a href="{% url 'registrar_egreso' %}" class="text-xs font-semibold text-zinc-700 hover:text-zinc-900">+ Registrar egreso</a>
+                    {% endif %}
+                </div>
+                <table class="w-full text-left border-collapse">
+                    <tbody>
+                        {% for e in ultimos_egresos %}
+                        <tr class="border-b border-zinc-100 last:border-none">
+                            <td class="py-2.5 text-xs font-medium text-zinc-900">{{ e.get_categoria_display }}</td>
+                            <td class="py-2.5 text-xs text-zinc-500 truncate max-w-[140px]">{{ e.descripcion }}</td>
+                            <td class="py-2.5 text-xs font-mono font-semibold text-zinc-900 text-right">${{ e.monto }}</td>
+                            <td class="py-2.5 text-right">
+                                {% if e.estado == 'REGISTRADO' %}
+                                    <span class="bg-zinc-900 text-white text-[10px] px-2 py-0.5 rounded-full font-medium">REGISTRADO</span>
+                                {% else %}
+                                    <span class="bg-zinc-100 text-zinc-500 text-[10px] px-2 py-0.5 rounded-full font-medium">ANULADO</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="py-4 text-center text-xs text-zinc-500">Sin egresos registrados aún.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% endif %}
+</div>
+{% endblock %}

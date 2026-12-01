@@ -1,0 +1,285 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ evento.nombre }}{% endblock %}
+
+{% block content %}
+<div class="w-full">
+    <!-- Encabezado Superior -->
+    <div class="-mx-8 -mt-8 mb-8 px-8 py-6 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm print:hidden">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+                <div class="flex flex-wrap items-center gap-2.5 mb-2">
+                    <a href="{% url 'lista_eventos' %}"
+                        class="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition-colors bg-zinc-800 border border-zinc-700 px-2.5 py-1 rounded">
+                        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                        Eventos
+                    </a>
+                    <span
+                        class="text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded {% if evento.estado == 'PROGRAMADO' %}bg-white text-zinc-900{% elif evento.estado == 'REALIZADO' %}bg-zinc-700 text-zinc-100{% else %}bg-red-900/60 text-red-200 border border-red-800{% endif %}">
+                        {{ evento.get_estado_display }}
+                    </span>
+                    <span class="text-xs text-zinc-400 flex items-center gap-1">
+                        <i data-lucide="building-2" class="w-3.5 h-3.5"></i>
+                        {{ evento.filial.nombre }}
+                    </span>
+                </div>
+                <h2 class="text-2xl font-semibold tracking-tight text-white">{{ evento.nombre }}</h2>
+                <p class="text-sm text-zinc-400 mt-1">
+                    Inicio: {{ evento.fecha_inicio|date:"d/m/Y H:i" }} hs
+                    {% if evento.fecha_fin %} · Fin: {{ evento.fecha_fin|date:"d/m/Y H:i" }} hs{% endif %}
+                    · Responsable: @{{ evento.responsable.username }}
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+                {% if puede_editar and evento.estado == 'PROGRAMADO' %}
+                <a href="{% url 'asistencia_qr' id=evento.id %}"
+                    class="bg-white text-zinc-900 hover:bg-zinc-200 rounded-lg text-xs font-semibold px-3.5 py-2.5 transition-colors flex items-center gap-2 shadow-sm">
+                    <i data-lucide="qr-code" class="w-4 h-4"></i>
+                    Asistencia QR
+                </a>
+                <a href="{% url 'asistencia_manual' id=evento.id %}"
+                    class="bg-zinc-100 text-zinc-900 hover:bg-zinc-200 rounded-lg text-xs font-semibold px-3.5 py-2.5 transition-colors flex items-center gap-2">
+                    <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+                    Asistencia Manual
+                </a>
+                {% endif %}
+
+                <a href="{% url 'recordatorios_evento' id=evento.id %}"
+                    class="bg-zinc-800 border border-zinc-700 text-zinc-100 hover:bg-zinc-700 rounded-lg text-xs font-semibold px-3.5 py-2.5 transition-colors flex items-center gap-2">
+                    <i data-lucide="mail" class="w-4 h-4"></i>
+                    Recordatorios ({{ recordatorios|length }})
+                </a>
+
+                {% if puede_editar and evento.estado == 'PROGRAMADO' %}
+                <a href="{% url 'editar_evento' id=evento.id %}"
+                    class="bg-zinc-800 border border-zinc-700 text-zinc-100 hover:bg-zinc-700 rounded-lg text-xs font-semibold px-3 py-2.5 transition-colors flex items-center gap-1.5">
+                    <i data-lucide="edit-2" class="w-4 h-4"></i>
+                    Editar
+                </a>
+                {% if evento.estado == 'PROGRAMADO' %}
+                {% if resumen.pendientes > 0 %}
+                <form method="POST" class="inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="accion" value="finalizar_asistencia">
+                    <button type="submit"
+                        class="bg-amber-600 text-white hover:bg-amber-700 rounded-lg text-xs font-semibold px-3 py-2.5 transition-colors flex items-center gap-1.5">
+                        <i data-lucide="check-square" class="w-4 h-4"></i>
+                        Finalizar asistencia ({{ resumen.pendientes }})
+                    </button>
+                </form>
+                {% endif %}
+                <form method="POST" class="inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="accion" value="marcar_realizado">
+                    <button type="submit"
+                        class="bg-zinc-800 border border-zinc-700 text-zinc-100 hover:bg-zinc-700 rounded-lg text-xs font-semibold px-3 py-2.5 transition-colors flex items-center gap-1.5">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                        Marcar Realizado
+                    </button>
+                </form>
+                <a href="{% url 'cancelar_evento' id=evento.id %}"
+                    class="bg-red-950/60 border border-red-800 text-red-200 hover:bg-red-900/60 rounded-lg text-xs font-semibold px-3 py-2.5 transition-colors flex items-center gap-1.5">
+                    <i data-lucide="x-circle" class="w-4 h-4"></i>
+                    Cancelar
+                </a>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% if evento.estado == 'CANCELADO' and evento.motivo_cancelacion %}
+    <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-sm text-red-800">
+        <strong>Evento cancelado:</strong> {{ evento.motivo_cancelacion }}
+    </div>
+    {% endif %}
+
+    {% if evento.descripcion %}
+    <div class="mb-6 p-4 bg-white border border-zinc-200 rounded-xl shadow-sm">
+        <span class="block text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">Descripción y
+            Temario</span>
+        <p class="text-sm text-zinc-700 whitespace-pre-line">{{ evento.descripcion }}</p>
+    </div>
+    {% endif %}
+
+    <!-- Resumen de Asistencia (base: miembros activos de la filial organizadora) -->
+    <div class="grid grid-cols-2 sm:grid-cols-6 gap-4 mb-4">
+        <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-900 rounded-xl p-4 shadow-sm">
+            <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider block">Presentes</span>
+            <p class="text-2xl font-bold text-zinc-900 mt-1">{{ resumen.presentes }}</p>
+            <p class="text-[11px] text-zinc-500 mt-0.5">En horario</p>
+        </div>
+        <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-700 rounded-xl p-4 shadow-sm">
+            <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider block">Tardanzas</span>
+            <p class="text-2xl font-bold text-zinc-900 mt-1">{{ resumen.tardes }}</p>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Ingreso tardío</p>
+        </div>
+        <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-500 rounded-xl p-4 shadow-sm">
+            <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider block">Justificados</span>
+            <p class="text-2xl font-bold text-zinc-900 mt-1">{{ resumen.justificados }}</p>
+            <p class="text-[11px] text-zinc-500 mt-0.5">No cuenta como efectiva</p>
+        </div>
+        <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-300 rounded-xl p-4 shadow-sm">
+            <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider block">Ausentes</span>
+            <p class="text-2xl font-bold text-zinc-900 mt-1">{{ resumen.ausentes }}</p>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Inasistencia</p>
+        </div>
+        <div class="bg-white border border-zinc-200 border-l-4 border-l-amber-400 rounded-xl p-4 shadow-sm">
+            <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider block">Pendientes</span>
+            <p class="text-2xl font-bold text-zinc-900 mt-1">{{ resumen.pendientes }}</p>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Sin revisar aún</p>
+        </div>
+        <div class="bg-zinc-900 text-white rounded-xl p-4 shadow-sm col-span-2 sm:col-span-1">
+            <span class="text-xs font-semibold text-zinc-400 uppercase tracking-wider block">% Asistencia</span>
+            <p class="text-2xl font-bold font-mono text-white mt-1">{{ resumen.porcentaje_asistencia }}%</p>
+            <p class="text-[11px] text-zinc-400 mt-0.5">{{ resumen.asistentes_efectivos }} de {{ resumen.base_calculo }} activos</p>
+        </div>
+    </div>
+
+    <!-- Desglose por Categoría -->
+    <div class="flex flex-wrap items-center gap-2.5 mb-8 text-xs">
+        <span class="px-3 py-1.5 rounded-lg bg-white border border-zinc-200 text-zinc-800 font-medium">
+            Miembros de la filial: <strong>{{ resumen.locales_count }}</strong>
+        </span>
+        <span class="px-3 py-1.5 rounded-lg bg-white border border-zinc-200 text-zinc-800 font-medium">
+            Miembros de otras filiales: <strong>{{ resumen.otras_filiales_count }}</strong>
+        </span>
+        <span class="px-3 py-1.5 rounded-lg bg-white border border-zinc-200 text-zinc-800 font-medium">
+            Visitantes no registrados: <strong>{{ resumen.visitantes_count }}</strong>
+        </span>
+    </div>
+
+    <!-- Nómina de Asistencia del Evento -->
+    <div class="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm">
+        <div class="p-4 border-b border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <h3 class="text-base font-semibold text-zinc-900">Listado de Asistencia del Evento</h3>
+                <p class="text-xs text-zinc-500">Incluye miembros de la filial, miembros de otras filiales y visitantes
+                    acreditados.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 print:hidden">
+                <form method="GET" class="flex flex-wrap items-center gap-2">
+                    <select name="categoria" onchange="this.form.submit()"
+                        class="py-1.5 px-3 text-xs border border-zinc-200 rounded-lg bg-white text-zinc-700 outline-none">
+                        <option value="">Todas las Categorías</option>
+                        <option value="MIEMBRO_LOCAL" {% if categoria_filtro == 'MIEMBRO_LOCAL' %}selected{% endif %}>
+                            Miembros de la filial</option>
+                        <option value="OTRA_FILIAL" {% if categoria_filtro == 'OTRA_FILIAL' %}selected{% endif %}>Miembros
+                            de otras filiales</option>
+                        <option value="VISITANTE" {% if categoria_filtro == 'VISITANTE' %}selected{% endif %}>Visitantes
+                            no registrados</option>
+                    </select>
+                    <select name="estado_asistencia" onchange="this.form.submit()"
+                        class="py-1.5 px-3 text-xs border border-zinc-200 rounded-lg bg-white text-zinc-700 outline-none">
+                        <option value="">Todos los Estados</option>
+                        <option value="PENDIENTE" {% if estado_asistencia == 'PENDIENTE' %}selected{% endif %}>Pendiente
+                        </option>
+                        <option value="PRESENTE" {% if estado_asistencia == 'PRESENTE' %}selected{% endif %}>Presente
+                        </option>
+                        <option value="TARDE" {% if estado_asistencia == 'TARDE' %}selected{% endif %}>Tarde</option>
+                        <option value="JUSTIFICADO" {% if estado_asistencia == 'JUSTIFICADO' %}selected{% endif %}>
+                            Justificado</option>
+                        <option value="AUSENTE" {% if estado_asistencia == 'AUSENTE' %}selected{% endif %}>Ausente
+                        </option>
+                    </select>
+                </form>
+                <a href="{% url 'reportes_eventos' %}?tipo=detalle_evento&evento={{ evento.id }}"
+                    class="bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg text-xs font-semibold px-3 py-1.5 transition-colors flex items-center gap-1.5">
+                    <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                    Versión Imprimible
+                </a>
+            </div>
+        </div>
+
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-zinc-50/70">
+                    <th
+                        class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3 px-6 border-b border-zinc-200">
+                        DNI / Tipo</th>
+                    <th
+                        class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3 px-6 border-b border-zinc-200">
+                        Asistente</th>
+                    <th
+                        class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3 px-6 border-b border-zinc-200">
+                        Categoría / Filial</th>
+                    <th
+                        class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3 px-6 border-b border-zinc-200 text-center">
+                        Estado</th>
+                    <th
+                        class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3 px-6 border-b border-zinc-200 text-center">
+                        Modalidad</th>
+                    <th
+                        class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3 px-6 border-b border-zinc-200">
+                        Observación / Registro</th>
+                    <th
+                        class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3 px-6 border-b border-zinc-200 text-right print:hidden">
+                        Historial</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in asistencias %}
+                <tr class="hover:bg-zinc-50/70 border-b border-zinc-100 last:border-none">
+                    <td class="py-3 px-6 text-xs font-mono font-semibold text-zinc-800">{{ a.identificacion_display }}
+                    </td>
+                    <td class="py-3 px-6 text-sm font-medium text-zinc-900">{{ a.nombre_completo }}</td>
+                    <td class="py-3 px-6 text-xs">
+                        {% if a.tipo_asistente == 'MIEMBRO_LOCAL' %}
+                        <span class="text-zinc-700 font-medium">{{ a.filial_display }}</span>
+                        {% elif a.tipo_asistente == 'OTRA_FILIAL' %}
+                        <span
+                            class="inline-block font-semibold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded">
+                            Otra filial: {{ a.filial_display }}
+                        </span>
+                        {% else %}
+                        <span class="inline-block font-semibold bg-zinc-200 text-zinc-800 px-2 py-0.5 rounded">
+                            VISITANTE
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td class="py-3 px-6 text-center">
+                        {% if a.estado == 'PRESENTE' %}
+                        <span
+                            class="bg-zinc-900 text-white text-xs px-2.5 py-0.5 rounded-full font-medium">PRESENTE</span>
+                        {% elif a.estado == 'TARDE' %}
+                        <span class="bg-zinc-700 text-white text-xs px-2.5 py-0.5 rounded-full font-medium">TARDE</span>
+                        {% elif a.estado == 'JUSTIFICADO' %}
+                        <span
+                            class="bg-zinc-200 text-zinc-800 text-xs px-2.5 py-0.5 rounded-full font-medium">JUSTIFICADO</span>
+                        {% elif a.estado == 'PENDIENTE' %}
+                        <span
+                            class="bg-amber-50 text-amber-800 border border-amber-200 text-xs px-2.5 py-0.5 rounded-full font-medium">PENDIENTE</span>
+                        {% else %}
+                        <span
+                            class="bg-zinc-100 text-zinc-500 border border-zinc-200 text-xs px-2.5 py-0.5 rounded-full font-medium">AUSENTE</span>
+                        {% endif %}
+                    </td>
+                    <td class="py-3 px-6 text-center text-xs text-zinc-600 font-medium">{{ a.get_metodo_registro_display }}</td>
+                    <td class="py-3 px-6 text-xs text-zinc-500">
+                        {% if a.observacion %}<span class="text-zinc-800 block">{{ a.observacion }}</span>{% endif %}
+                        <span>{{ a.fecha_actualizacion|date:"d/m/Y H:i" }} por @{{ a.registrado_por.username }}</span>
+                    </td>
+                    <td class="py-3 px-6 text-right print:hidden">
+                        {% if a.miembro %}
+                        <a href="{% url 'historial_asistencia_miembro' uuid=a.miembro.uuid %}"
+                            class="text-xs font-medium text-zinc-600 hover:text-zinc-900">
+                            Ver historial &rarr;
+                        </a>
+                        {% else %}
+                        <span class="text-xs text-zinc-400">-</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="py-8 text-center text-sm text-zinc-500">
+                        Aún no se han registrado asistencias para este evento.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,223 @@
+{% extends 'base.html' %}
+
+{% block title %}Tesorería{% endblock %}
+
+{% block content %}
+<div class="w-full print:hidden">
+    {% if error %}
+        <div class="p-4 bg-zinc-100 border border-zinc-300 text-zinc-800 rounded-xl text-sm mb-6 flex items-center justify-between">
+            <span>{{ error }}</span>
+        </div>
+    {% else %}
+
+    <!-- Banner Principal a Todo el Ancho -->
+    <div class="-mx-8 -mt-8 mb-8 px-8 py-6 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2.5 mb-1.5">
+                    <span class="text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">
+                        Caja Operativa
+                    </span>
+                    <span class="text-xs text-zinc-400 flex items-center gap-1">
+                        <i data-lucide="building-2" class="w-3.5 h-3.5"></i>
+                        {{ filial.nombre }}
+                    </span>
+                </div>
+                <h2 class="text-2xl font-semibold tracking-tight text-white">Tesorería - {{ filial.nombre }}</h2>
+                <p class="text-sm text-zinc-400 mt-1">Control de ingresos, egresos comprobables, emisión de recibos y balance en tiempo real.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+                <a href="{% url 'reportes_tesoreria' %}" class="bg-zinc-800 border border-zinc-700 text-zinc-100 hover:bg-zinc-700 rounded-lg text-xs font-semibold px-3.5 py-2.5 transition-colors flex items-center gap-2">
+                    <i data-lucide="pie-chart" class="w-4 h-4"></i>
+                    Reportes Financieros
+                </a>
+                {% if request.user.is_superuser or request.user.rol.nombre == 'ADMINISTRADOR' or request.user.rol.nombre == 'TESORERO' %}
+                <a href="{% url 'emitir_recibo' %}" class="bg-white text-zinc-900 hover:bg-zinc-200 rounded-lg text-xs font-semibold px-3.5 py-2.5 transition-colors flex items-center gap-2 shadow-sm">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    Emitir Recibo
+                </a>
+                <a href="{% url 'registrar_egreso' %}" class="bg-zinc-800 text-zinc-100 border border-zinc-700 hover:bg-zinc-700 rounded-lg text-xs font-semibold px-3.5 py-2.5 transition-colors flex items-center gap-2">
+                    <i data-lucide="minus-circle" class="w-4 h-4"></i>
+                    Registrar Egreso
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Selector de Filial (si hay varias disponibles) -->
+    {% if filiales|length > 1 %}
+    <div class="bg-white border border-zinc-200 rounded-xl p-3.5 mb-6 flex items-center justify-between gap-4 shadow-sm">
+        <div class="flex items-center gap-2">
+            <i data-lucide="building" class="w-4 h-4 text-zinc-500"></i>
+            <span class="text-xs font-semibold text-zinc-600 uppercase tracking-wider">Filial en Consulta:</span>
+        </div>
+        <form method="GET" class="flex items-center gap-2">
+            <select name="filial" onchange="this.form.submit()" class="py-1 px-3 text-xs border border-zinc-200 rounded-lg focus:ring-1 focus:ring-zinc-900 outline-none bg-white text-zinc-800 font-medium">
+                {% for f in filiales %}
+                    <option value="{{ f.id }}" {% if f.id == filial.id %}selected{% endif %}>{{ f.nombre }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+    {% endif %}
+
+    <!-- KPIs Financieros en Monocromo -->
+    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-8">
+        <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-900 rounded-xl p-5 shadow-sm">
+            <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider block">Saldo Operativo Actual</span>
+            <p class="text-3xl font-bold text-zinc-900 font-mono mt-1">${{ saldo }}</p>
+            <p class="text-[11px] text-zinc-500 mt-1">Disponible neto en caja</p>
+        </div>
+        <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-700 rounded-xl p-5 shadow-sm">
+            <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider block">Ingresos Válidos</span>
+            <p class="text-3xl font-bold text-zinc-900 font-mono mt-1">${{ total_ingresos_emitidos }}</p>
+            <p class="text-[11px] text-zinc-600 font-medium mt-1">{{ cantidad_ingresos_emitidos }} recibos vigentes</p>
+        </div>
+        <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-400 rounded-xl p-5 shadow-sm">
+            <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider block">Egresos Registrados</span>
+            <p class="text-3xl font-bold text-zinc-900 font-mono mt-1">${{ total_egresos_registrados }}</p>
+            <p class="text-[11px] text-zinc-600 font-medium mt-1">{{ cantidad_egresos_registrados }} gastos registrados</p>
+        </div>
+        <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-300 rounded-xl p-5 shadow-sm">
+            <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider block">Movimientos Anulados</span>
+            <p class="text-3xl font-bold text-zinc-900 font-mono mt-1">{{ cantidad_anulados }}</p>
+            <p class="text-[11px] text-zinc-500 mt-1">Excluidos por auditoría</p>
+        </div>
+    </div>
+
+    <!-- Tablas de Últimos Movimientos -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Ingresos -->
+        <div>
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-lg font-semibold text-zinc-900">Últimos Ingresos Emitidos</h3>
+                {% if request.user.is_superuser or request.user.rol.nombre == 'ADMINISTRADOR' or request.user.rol.nombre == 'TESORERO' %}
+                <a href="{% url 'emitir_recibo' %}" class="text-xs font-medium text-zinc-700 hover:text-zinc-900">+ Emitir</a>
+                {% endif %}
+            </div>
+            <div class="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-zinc-50/80">
+                            <th class="text-xs font-semibold text-zinc-600 uppercase tracking-wider py-3 px-4 border-b border-zinc-200">N°</th>
+                            <th class="text-xs font-semibold text-zinc-600 uppercase tracking-wider py-3 px-4 border-b border-zinc-200">Concepto / Miembro</th>
+                            <th class="text-xs font-semibold text-zinc-600 uppercase tracking-wider py-3 px-4 border-b border-zinc-200 text-right">Monto</th>
+                            <th class="text-xs font-semibold text-zinc-600 uppercase tracking-wider py-3 px-4 border-b border-zinc-200 text-center">Estado</th>
+                            <th class="text-xs font-semibold text-zinc-600 uppercase tracking-wider py-3 px-4 border-b border-zinc-200 text-right"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in ingresos %}
+                        <tr class="hover:bg-zinc-50/70 border-b border-zinc-100 last:border-none">
+                            <td class="py-3 px-4 text-xs font-mono font-medium text-zinc-700">#{{ r.numero_recibo }}</td>
+                            <td class="py-3 px-4">
+                                <p class="text-sm font-semibold text-zinc-900">{{ r.get_concepto_display }}</p>
+                                <p class="text-xs text-zinc-500">
+                                    {% if r.miembro %}
+                                        {{ r.miembro.apellidos }}, {{ r.miembro.nombres }} (DNI: {{ r.miembro.dni }})
+                                    {% else %}
+                                        <span class="italic text-zinc-400">Aporte anónimo</span>
+                                    {% endif %}
+                                </p>
+                                {% if r.estado == 'ANULADO' %}
+                                <p class="text-[11px] text-red-700 mt-1">
+                                    <span class="font-semibold">Motivo de anulación:</span> {{ r.motivo_anulacion|default:"Sin motivo especificado" }}
+                                    {% if r.fecha_anulacion %}<span class="text-zinc-500">({{ r.fecha_anulacion|date:"d/m/Y" }})</span>{% endif %}
+                                </p>
+                                {% endif %}
+                            </td>
+                            <td class="py-3 px-4 text-sm font-mono font-semibold text-zinc-900 text-right">${{ r.monto }}</td>
+                            <td class="py-3 px-4 text-center">
+                                {% if r.estado == 'EMITIDO' %}
+                                    <span class="bg-zinc-900 text-white text-[10px] px-2.5 py-0.5 rounded-full font-medium">EMITIDO</span>
+                                {% else %}
+                                    <span class="bg-zinc-100 text-zinc-500 border border-zinc-200 text-[10px] px-2.5 py-0.5 rounded-full font-medium">ANULADO</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-3 px-4 text-right space-x-1.5">
+                                <a href="{% url 'imprimir_recibo' id=r.id %}" class="inline-flex items-center text-zinc-400 hover:text-zinc-900 transition-colors" title="Imprimir recibo">
+                                    <i data-lucide="printer" class="w-4 h-4"></i>
+                                </a>
+                                {% if r.estado == 'EMITIDO' %}
+                                    {% if request.user.is_superuser or request.user.rol.nombre == 'ADMINISTRADOR' or request.user.rol.nombre == 'TESORERO' %}
+                                    <a href="{% url 'anular_ingreso' id=r.id %}" class="inline-flex items-center text-zinc-400 hover:text-zinc-900 transition-colors" title="Anular con justificación">
+                                        <i data-lucide="x-circle" class="w-4 h-4"></i>
+                                    </a>
+                                    {% endif %}
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="py-6 text-center text-sm text-zinc-500">No hay ingresos registrados en esta filial.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Egresos -->
+        <div>
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-lg font-semibold text-zinc-900">Últimos Egresos Registrados</h3>
+                {% if request.user.is_superuser or request.user.rol.nombre == 'ADMINISTRADOR' or request.user.rol.nombre == 'TESORERO' %}
+                <a href="{% url 'registrar_egreso' %}" class="text-xs font-medium text-zinc-700 hover:text-zinc-900">+ Registrar</a>
+                {% endif %}
+            </div>
+            <div class="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-zinc-50/80">
+                            <th class="text-xs font-semibold text-zinc-600 uppercase tracking-wider py-3 px-4 border-b border-zinc-200">Categoría</th>
+                            <th class="text-xs font-semibold text-zinc-600 uppercase tracking-wider py-3 px-4 border-b border-zinc-200">Descripción / Comprobante</th>
+                            <th class="text-xs font-semibold text-zinc-600 uppercase tracking-wider py-3 px-4 border-b border-zinc-200 text-right">Monto</th>
+                            <th class="text-xs font-semibold text-zinc-600 uppercase tracking-wider py-3 px-4 border-b border-zinc-200 text-center">Estado</th>
+                            <th class="text-xs font-semibold text-zinc-600 uppercase tracking-wider py-3 px-4 border-b border-zinc-200 text-right"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for e in egresos %}
+                        <tr class="hover:bg-zinc-50/70 border-b border-zinc-100 last:border-none">
+                            <td class="py-3 px-4">
+                                <span class="text-xs font-semibold text-zinc-900 block">{{ e.get_categoria_display }}</span>
+                                <span class="text-[11px] text-zinc-400">{{ e.fecha_gasto|date:"d/m/Y" }}</span>
+                            </td>
+                            <td class="py-3 px-4">
+                                <p class="text-sm text-zinc-900 truncate max-w-[170px]">{{ e.descripcion }}</p>
+                                <p class="text-xs text-zinc-400 font-mono">{{ e.numero_comprobante|default:"Sin comprobante" }}</p>
+                                {% if e.estado == 'ANULADO' %}
+                                <p class="text-[11px] text-red-700 mt-1">
+                                    <span class="font-semibold">Motivo de anulación:</span> {{ e.motivo_anulacion|default:"Sin motivo especificado" }}
+                                    {% if e.fecha_anulacion %}<span class="text-zinc-500">({{ e.fecha_anulacion|date:"d/m/Y" }})</span>{% endif %}
+                                </p>
+                                {% endif %}
+                            </td>
+                            <td class="py-3 px-4 text-sm font-mono font-semibold text-zinc-900 text-right">${{ e.monto }}</td>
+                            <td class="py-3 px-4 text-center">
+                                {% if e.estado == 'REGISTRADO' %}
+                                    <span class="bg-zinc-900 text-white text-[10px] px-2.5 py-0.5 rounded-full font-medium">REGISTRADO</span>
+                                {% else %}
+                                    <span class="bg-zinc-100 text-zinc-500 border border-zinc-200 text-[10px] px-2.5 py-0.5 rounded-full font-medium">ANULADO</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-3 px-4 text-right">
+                                {% if e.estado == 'REGISTRADO' %}
+                                    {% if request.user.is_superuser or request.user.rol.nombre == 'ADMINISTRADOR' or request.user.rol.nombre == 'TESORERO' %}
+                                    <a href="{% url 'anular_egreso' id=e.id %}" class="inline-flex items-center text-zinc-400 hover:text-zinc-900 transition-colors" title="Anular comprobante">
+                                        <i data-lucide="x-circle" class="w-4 h-4"></i>
+                                    </a>
+                                    {% endif %}
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="py-6 text-center text-sm text-zinc-500">No hay egresos registrados en esta filial.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

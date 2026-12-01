@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl print:hidden">
+    <div class="mb-6">
+        <a href="{% url 'panel_administracion' %}" class="inline-flex items-center gap-2 text-sm text-zinc-500 hover:text-zinc-900 transition-colors">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            Volver a Administración
+        </a>
+    </div>
+
+    <div class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm">
+        <div class="flex items-center gap-3 mb-6 pb-4 border-b border-zinc-100">
+            <div class="w-10 h-10 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-700">
+                <i data-lucide="user-plus" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <h2 class="text-xl font-semibold text-zinc-900">{{ titulo }}</h2>
+                <p class="text-xs text-zinc-500">{{ subtitulo }}</p>
+            </div>
+        </div>
+
+        <form method="POST" class="space-y-5">
+            {% csrf_token %}
+
+            {% if form.errors %}
+                <div class="p-3 bg-red-50 text-red-700 border border-red-200 rounded-lg text-sm">
+                    Por favor revisa los errores en los datos del usuario.
+                </div>
+            {% endif %}
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                    <label class="block text-sm font-medium text-zinc-700 mb-1">Nombre de usuario *</label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                        <p class="text-xs text-red-600 mt-1">{{ form.username.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-zinc-700 mb-1">Correo electrónico</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                        <p class="text-xs text-red-600 mt-1">{{ form.email.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                    <label class="block text-sm font-medium text-zinc-700 mb-1">Nombres</label>
+                    {{ form.first_name }}
+                    {% if form.first_name.errors %}
+                        <p class="text-xs text-red-600 mt-1">{{ form.first_name.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-zinc-700 mb-1">Apellidos</label>
+                    {{ form.last_name }}
+                    {% if form.last_name.errors %}
+                        <p class="text-xs text-red-600 mt-1">{{ form.last_name.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                    <label class="block text-sm font-medium text-zinc-700 mb-1">Rol en el sistema *</label>
+                    {{ form.rol }}
+                    {% if form.rol.errors %}
+                        <p class="text-xs text-red-600 mt-1">{{ form.rol.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-zinc-700 mb-1">Filial asignada</label>
+                    {{ form.filial }}
+                    {% if form.filial.errors %}
+                        <p class="text-xs text-red-600 mt-1">{{ form.filial.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-zinc-700 mb-1">
+                    {% if es_creacion %}Contraseña inicial *{% else %}Restablecer contraseña (opcional){% endif %}
+                </label>
+                {{ form.password }}
+                <p class="text-xs text-zinc-500 mt-1">{{ form.password.help_text }}</p>
+                {% if form.password.errors %}
+                    <p class="text-xs text-red-600 mt-1">{{ form.password.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div class="p-3.5 bg-zinc-50 border border-zinc-200 rounded-lg flex items-center gap-3">
+                {{ form.is_active }}
+                <div>
+                    <label class="text-sm font-medium text-zinc-800">Cuenta Activa</label>
+                    <p class="text-xs text-zinc-500">Si se desmarca, el usuario no podrá iniciar sesión pero se conservará todo su historial de auditoría.</p>
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-zinc-100 flex items-center justify-end gap-3">
+                <a href="{% url 'panel_administracion' %}" class="bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 rounded-lg text-sm px-4 py-2 font-medium transition-colors">
+                    Cancelar
+                </a>
+                <button type="submit" class="bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg text-sm px-4 py-2 font-medium transition-colors flex items-center gap-2">
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    Guardar Usuario
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

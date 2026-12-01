@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Modificar Miembro{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto print:hidden">
+    <div class="mb-6">
+        <a href="{% url 'lista_miembros' %}" class="inline-flex items-center gap-2 text-sm text-zinc-500 hover:text-zinc-900 transition-colors">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            Volver al listado
+        </a>
+    </div>
+
+    <div class="bg-white border border-zinc-200 rounded-xl p-6">
+        <h2 class="text-xl font-semibold text-zinc-900 mb-6">Ficha de {{ miembro.nombres }} {{ miembro.apellidos }}</h2>
+        
+        <form method="POST" class="space-y-5">
+            {% csrf_token %}
+            
+            {% if form.errors %}
+                <div class="p-3 bg-amber-50 text-amber-700 border border-amber-200 rounded-lg text-sm mb-4">
+                    Revisa los errores en el formulario.
+                </div>
+            {% endif %}
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                    <label class="block text-sm font-medium text-zinc-700 mb-1">Nombres *</label>
+                    {{ form.nombres }}
+                    {{ form.nombres.errors }}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-zinc-700 mb-1">Apellidos *</label>
+                    {{ form.apellidos }}
+                    {{ form.apellidos.errors }}
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                    <label class="block text-sm font-medium text-zinc-700 mb-1">DNI *</label>
+                    {{ form.dni }}
+                    {{ form.dni.errors }}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-zinc-700 mb-1">Filial *</label>
+                    {{ form.filial }}
+                    {{ form.filial.errors }}
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                    <label class="block text-sm font-medium text-zinc-700 mb-1">Teléfono</label>
+                    {{ form.telefono }}
+                    {{ form.telefono.errors }}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-zinc-700 mb-1">Correo Electrónico</label>
+                    {{ form.correo_electronico }}
+                    {{ form.correo_electronico.errors }}
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-zinc-700 mb-1">Dirección</label>
+                {{ form.direccion }}
+                {{ form.direccion.errors }}
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                    <label class="block text-sm font-medium text-zinc-700 mb-1">Estado</label>
+                    {{ form.estado }}
+                    {{ form.estado.errors }}
+                </div>
+                <div class="flex items-center mt-6">
+                    {{ form.es_comision_directiva }}
+                    <label class="ml-2 block text-sm text-zinc-700">Pertenece a la comisión directiva</label>
+                </div>
+            </div>
+
+            <div class="pt-4 mt-6 border-t border-zinc-100 flex items-center justify-end gap-3">
+                <a href="{% url 'lista_miembros' %}" class="bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 rounded-lg text-sm px-3.5 py-2 transition-colors font-medium">
+                    Cancelar
+                </a>
+                <button type="submit" class="bg-black text-white hover:bg-zinc-800 rounded-lg text-sm px-3.5 py-2 transition-colors font-medium">
+                    Guardar cambios
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

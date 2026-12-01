@@ -1,0 +1,240 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ titulo_reporte }}{% endblock %}
+
+{% block content %}
+<div class="w-full">
+    <!-- Barra de Control (Oculta al imprimir) -->
+    <div class="-mx-8 -mt-8 mb-8 px-8 py-4 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm print:hidden">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <a href="{% url 'lista_eventos' %}" class="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition-colors bg-zinc-800 border border-zinc-700 px-3 py-1.5 rounded-lg">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                    Volver
+                </a>
+                <span class="text-sm font-semibold text-white">Generador de Reportes de Eventos y Asistencia</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+                <form method="GET" class="flex flex-wrap items-center gap-2">
+                    <div class="flex items-center gap-1.5">
+                        <label class="text-xs text-zinc-400 font-medium">Tipo:</label>
+                        <select name="tipo" onchange="this.form.submit()" class="py-1 px-2.5 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
+                            <option value="eventos" {% if tipo_reporte == 'eventos' %}selected{% endif %}>Resumen por Eventos</option>
+                            <option value="detalle_evento" {% if tipo_reporte == 'detalle_evento' %}selected{% endif %}>Nómina de un Evento</option>
+                            <option value="por_miembro" {% if tipo_reporte == 'por_miembro' %}selected{% endif %}>Consolidado por Miembro</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <label class="text-xs text-zinc-400 font-medium">Filial:</label>
+                        <select name="filial" class="py-1 px-2.5 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
+                            <option value="">Todas las Filiales</option>
+                            {% for f in filiales %}
+                                <option value="{{ f.id }}" {% if filial_id == f.id|stringformat:"s" %}selected{% endif %}>{{ f.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <label class="text-xs text-zinc-400 font-medium">Evento:</label>
+                        <select name="evento" class="py-1 px-2.5 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none max-w-[200px]">
+                            <option value="">Todos los Eventos</option>
+                            {% for ev in eventos_select %}
+                                <option value="{{ ev.id }}" {% if evento_id == ev.id|stringformat:"s" %}selected{% endif %}>{{ ev.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <label class="text-xs text-zinc-400 font-medium">Desde:</label>
+                        <input type="date" name="desde" value="{{ desde_str }}" class="py-1 px-2 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <label class="text-xs text-zinc-400 font-medium">Hasta:</label>
+                        <input type="date" name="hasta" value="{{ hasta_str }}" class="py-1 px-2 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
+                    </div>
+
+                    <button type="submit" class="bg-zinc-800 border border-zinc-700 hover:bg-zinc-700 text-zinc-200 rounded-lg text-xs px-3 py-1.5 font-medium transition-colors">
+                        Generar
+                    </button>
+                    <a href="{% url 'reportes_eventos' %}" class="text-xs text-zinc-400 hover:text-white px-1">Limpiar</a>
+                </form>
+
+                <button onclick="window.print()" class="bg-white text-zinc-900 hover:bg-zinc-200 rounded-lg text-xs font-semibold px-4 py-2 transition-colors flex items-center gap-2 shadow-sm">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    Imprimir Informe Oficial
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Documento Imprimible -->
+    <div class="max-w-4xl mx-auto bg-white border border-zinc-200 rounded-xl p-8 sm:p-10 shadow-sm print:shadow-none print:border-none print:p-0 print:max-w-none">
+        <div class="border-b-2 border-zinc-900 pb-5 mb-6">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                <div>
+                    <h1 class="text-lg font-bold uppercase tracking-wider text-zinc-900">Sistema Integrado de Gestión Eclesiástica</h1>
+                    <h2 class="text-2xl font-bold tracking-tight text-zinc-900 mt-0.5">{{ titulo_reporte }}</h2>
+                    <p class="text-xs text-zinc-600 mt-1">{{ subtitulo_reporte }}</p>
+                </div>
+                <div class="text-left sm:text-right text-xs text-zinc-500">
+                    <p class="font-medium text-zinc-700">Informe N° EVE-{% now "Ymd" %}</p>
+                    <p class="mt-0.5">Fecha de Emisión: <span class="font-semibold text-zinc-900">{% now "d/m/Y H:i" %}</span></p>
+                    <p class="mt-0.5">Período: <span class="font-semibold text-zinc-800">{% if desde_str or hasta_str %}{{ desde_str|default:"Inicio" }} al {{ hasta_str|default:"Actual" }}{% else %}Histórico acumulado{% endif %}</span></p>
+                    <p class="mt-0.5">Operador: <span class="text-zinc-800">@{{ request.user.username }} ({{ request.user.rol.nombre|default:"ADMIN" }})</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resumen Global -->
+        <div class="mb-6 p-4 bg-zinc-50 border border-zinc-200 rounded-lg">
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center sm:text-left">
+                <div>
+                    <span class="block text-[11px] font-semibold text-zinc-500 uppercase">Presentes</span>
+                    <span class="text-lg font-bold font-mono text-zinc-900">{{ tot_presentes }}</span>
+                </div>
+                <div>
+                    <span class="block text-[11px] font-semibold text-zinc-500 uppercase">Tardanzas</span>
+                    <span class="text-lg font-bold font-mono text-zinc-900">{{ tot_tardes }}</span>
+                </div>
+                <div>
+                    <span class="block text-[11px] font-semibold text-zinc-500 uppercase">Justificados</span>
+                    <span class="text-lg font-bold font-mono text-zinc-900">{{ tot_justificados }}</span>
+                </div>
+                <div>
+                    <span class="block text-[11px] font-semibold text-zinc-500 uppercase">Ausentes</span>
+                    <span class="text-lg font-bold font-mono text-zinc-900">{{ tot_ausentes }}</span>
+                </div>
+                <div class="bg-zinc-900 text-white p-2 rounded-md">
+                    <span class="block text-[10px] font-semibold text-zinc-300 uppercase">% Asistencia</span>
+                    <span class="text-lg font-bold font-mono text-white">{{ pct_global }}%</span>
+                </div>
+            </div>
+        </div>
+
+        {% if tipo_reporte == 'detalle_evento' and evento_seleccionado %}
+            <div class="border border-zinc-200 rounded-lg overflow-hidden mb-8">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-zinc-100 border-b border-zinc-200">
+                            <th class="py-2.5 px-3 font-semibold text-zinc-700 w-10 text-center">N°</th>
+                            <th class="py-2.5 px-3 font-semibold text-zinc-700">DNI / Tipo</th>
+                            <th class="py-2.5 px-4 font-semibold text-zinc-700">Apellido y Nombre</th>
+                            <th class="py-2.5 px-4 font-semibold text-zinc-700">Categoría / Filial</th>
+                            <th class="py-2.5 px-3 font-semibold text-zinc-700 text-center">Estado</th>
+                            <th class="py-2.5 px-3 font-semibold text-zinc-700 text-center">Modalidad</th>
+                            <th class="py-2.5 px-4 font-semibold text-zinc-700">Observación</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-100">
+                        {% for a in asistencias_detalle %}
+                        <tr>
+                            <td class="py-2 px-3 text-center text-zinc-400">{{ forloop.counter }}</td>
+                            <td class="py-2 px-3 font-mono font-medium text-zinc-800">{{ a.identificacion_display }}</td>
+                            <td class="py-2 px-4 font-semibold text-zinc-900">{{ a.nombre_completo }}</td>
+                            <td class="py-2 px-4 text-zinc-700">
+                                {% if a.tipo_asistente == 'OTRA_FILIAL' %}
+                                    Otra filial ({{ a.filial_display }})
+                                {% elif a.tipo_asistente == 'VISITANTE' %}
+                                    VISITANTE
+                                {% else %}
+                                    {{ a.filial_display }}
+                                {% endif %}
+                            </td>
+                            <td class="py-2 px-3 text-center font-semibold text-zinc-900">{{ a.get_estado_display }}</td>
+                            <td class="py-2 px-3 text-center text-zinc-600">{{ a.get_metodo_registro_display }}</td>
+                            <td class="py-2 px-4 text-zinc-500">{{ a.observacion|default:"-" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="py-6 text-center text-zinc-500">Sin asistencias registradas para este evento.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% elif tipo_reporte == 'por_miembro' %}
+            <div class="border border-zinc-200 rounded-lg overflow-hidden mb-8">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-zinc-100 border-b border-zinc-200">
+                            <th class="py-2.5 px-3 font-semibold text-zinc-700">DNI</th>
+                            <th class="py-2.5 px-4 font-semibold text-zinc-700">Miembro</th>
+                            <th class="py-2.5 px-4 font-semibold text-zinc-700">Filial</th>
+                            <th class="py-2.5 px-2 text-center font-semibold text-zinc-700">Pres.</th>
+                            <th class="py-2.5 px-2 text-center font-semibold text-zinc-700">Tard.</th>
+                            <th class="py-2.5 px-2 text-center font-semibold text-zinc-700">Just.</th>
+                            <th class="py-2.5 px-2 text-center font-semibold text-zinc-700">Aus.</th>
+                            <th class="py-2.5 px-3 text-right font-semibold text-zinc-900">% Asist.</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-100">
+                        {% for m in miembros_reporte %}
+                        <tr>
+                            <td class="py-2 px-3 font-mono font-medium text-zinc-800">{{ m.miembro__dni }}</td>
+                            <td class="py-2 px-4 font-semibold text-zinc-900">{{ m.miembro__apellidos }}, {{ m.miembro__nombres }}</td>
+                            <td class="py-2 px-4 text-zinc-600">{{ m.miembro__filial__nombre }}</td>
+                            <td class="py-2 px-2 text-center font-semibold text-zinc-900">{{ m.presentes }}</td>
+                            <td class="py-2 px-2 text-center text-zinc-700">{{ m.tardes }}</td>
+                            <td class="py-2 px-2 text-center text-zinc-600">{{ m.justificados }}</td>
+                            <td class="py-2 px-2 text-center text-zinc-500">{{ m.ausentes }}</td>
+                            <td class="py-2 px-3 text-right font-mono font-bold text-zinc-900">{{ m.porcentaje }}%</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="py-6 text-center text-zinc-500">Sin registros de asistencia para el criterio seleccionado.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="border border-zinc-200 rounded-lg overflow-hidden mb-8">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-zinc-100 border-b border-zinc-200">
+                            <th class="py-2.5 px-3 font-semibold text-zinc-700">Fecha</th>
+                            <th class="py-2.5 px-4 font-semibold text-zinc-700">Evento / Filial</th>
+                            <th class="py-2.5 px-3 text-center font-semibold text-zinc-700">Estado</th>
+                            <th class="py-2.5 px-2 text-center font-semibold text-zinc-700">Pres.</th>
+                            <th class="py-2.5 px-2 text-center font-semibold text-zinc-700">Tard.</th>
+                            <th class="py-2.5 px-2 text-center font-semibold text-zinc-700">Just.</th>
+                            <th class="py-2.5 px-2 text-center font-semibold text-zinc-700">Aus.</th>
+                            <th class="py-2.5 px-2 text-center font-semibold text-zinc-700">Pend.</th>
+                            <th class="py-2.5 px-3 text-right font-semibold text-zinc-900">% Asist.</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-100">
+                        {% for ev in eventos_reporte %}
+                        <tr>
+                            <td class="py-2 px-3 font-mono text-zinc-700">{{ ev.fecha_inicio|date:"d/m/Y H:i" }}</td>
+                            <td class="py-2 px-4">
+                                <span class="font-semibold text-zinc-900 block">{{ ev.nombre }}</span>
+                                <span class="text-zinc-500">{{ ev.filial.nombre }}</span>
+                            </td>
+                            <td class="py-2 px-3 text-center text-zinc-700 font-medium">{{ ev.get_estado_display }}</td>
+                            <td class="py-2 px-2 text-center font-semibold text-zinc-900">{{ ev.presentes }}</td>
+                            <td class="py-2 px-2 text-center text-zinc-700">{{ ev.tardes }}</td>
+                            <td class="py-2 px-2 text-center text-zinc-600">{{ ev.justificados }}</td>
+                            <td class="py-2 px-2 text-center text-zinc-500">{{ ev.ausentes }}</td>
+                            <td class="py-2 px-2 text-center text-amber-700 font-medium">{{ ev.pendientes }}</td>
+                            <td class="py-2 px-3 text-right font-mono font-bold text-zinc-900">{{ ev.porcentaje_asistencia }}%</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="9" class="py-6 text-center text-zinc-500">No se encontraron eventos para el criterio seleccionado.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+
+        <div class="border-t border-zinc-200 pt-5 mt-6 text-center text-[10px] text-zinc-400">
+            Documento oficial emitido por el Sistema Integrado de Gestión Eclesiástica (SIGE). Validez institucional interna.
+        </div>
+    </div>
+</div>
+{% endblock %}

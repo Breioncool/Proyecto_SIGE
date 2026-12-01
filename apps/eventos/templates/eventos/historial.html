@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+
+{% block title %}Historial de Asistencia{% endblock %}
+
+{% block content %}
+<div class="w-full print:hidden">
+    <!-- Banner Superior -->
+    <div class="-mx-8 -mt-8 mb-8 px-8 py-6 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2.5 mb-1.5">
+                    <a href="{% url 'lista_eventos' %}" class="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition-colors bg-zinc-800 border border-zinc-700 px-2.5 py-1 rounded">
+                        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                        Eventos
+                    </a>
+                    <span class="text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">
+                        Consulta Histórica
+                    </span>
+                </div>
+                <h2 class="text-2xl font-semibold tracking-tight text-white">Historial de Asistencia</h2>
+                <p class="text-sm text-zinc-400 mt-1">Seguimiento general e individual por miembro, visitante, evento, filial y rango de fechas.</p>
+            </div>
+            <div>
+                <a href="{% url 'reportes_eventos' %}?filial={{ filial_id }}&evento={{ evento_id }}&desde={{ desde_str }}&hasta={{ hasta_str }}" class="bg-white text-zinc-900 hover:bg-zinc-200 rounded-lg text-xs font-semibold px-3.5 py-2.5 transition-colors flex items-center gap-2">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    Abrir en Reportes Imprimibles
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPIs del Filtro -->
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-4 mb-6">
+        <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-900 rounded-xl p-4 shadow-sm">
+            <span class="text-xs font-semibold text-zinc-500 uppercase block">Presentes</span>
+            <p class="text-2xl font-bold text-zinc-900 mt-1">{{ presentes }}</p>
+        </div>
+        <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-700 rounded-xl p-4 shadow-sm">
+            <span class="text-xs font-semibold text-zinc-500 uppercase block">Tardanzas</span>
+            <p class="text-2xl font-bold text-zinc-900 mt-1">{{ tardes }}</p>
+        </div>
+        <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-500 rounded-xl p-4 shadow-sm">
+            <span class="text-xs font-semibold text-zinc-500 uppercase block">Justificados</span>
+            <p class="text-2xl font-bold text-zinc-900 mt-1">{{ justificados }}</p>
+        </div>
+        <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-300 rounded-xl p-4 shadow-sm">
+            <span class="text-xs font-semibold text-zinc-500 uppercase block">Ausentes</span>
+            <p class="text-2xl font-bold text-zinc-900 mt-1">{{ ausentes }}</p>
+        </div>
+        <div class="bg-zinc-900 text-white rounded-xl p-4 shadow-sm col-span-2 sm:col-span-1">
+            <span class="text-xs font-semibold text-zinc-400 uppercase block">% Asistencia</span>
+            <p class="text-2xl font-bold font-mono text-white mt-1">{{ porcentaje }}%</p>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="bg-white border border-zinc-200 rounded-xl p-4 mb-6 shadow-sm">
+        <form method="GET" class="flex flex-wrap items-center gap-3">
+            <input type="text" name="q" value="{{ query_miembro }}" placeholder="DNI, apellido o nombre..."
+                   class="flex-1 min-w-[180px] py-2 px-3 text-sm border border-zinc-200 rounded-lg focus:ring-1 focus:ring-zinc-900 outline-none">
+
+            <select name="filial" class="py-2 px-3 text-sm border border-zinc-200 rounded-lg bg-white text-zinc-700 outline-none">
+                <option value="">Todas las Filiales</option>
+                {% for f in filiales %}
+                    <option value="{{ f.id }}" {% if filial_id == f.id|stringformat:"s" %}selected{% endif %}>{{ f.nombre }}</option>
+                {% endfor %}
+            </select>
+
+            <select name="evento" class="py-2 px-3 text-sm border border-zinc-200 rounded-lg bg-white text-zinc-700 outline-none max-w-[200px]">
+                <option value="">Todos los Eventos</option>
+                {% for ev in eventos_select %}
+                    <option value="{{ ev.id }}" {% if evento_id == ev.id|stringformat:"s" %}selected{% endif %}>{{ ev.nombre }} ({{ ev.fecha_inicio|date:"d/m/Y" }})</option>
+                {% endfor %}
+            </select>
+
+            <select name="categoria" class="py-2 px-3 text-sm border border-zinc-200 rounded-lg bg-white text-zinc-700 outline-none">
+                <option value="">Todas las Categorías</option>
+                <option value="MIEMBRO_LOCAL" {% if categoria_filtro == 'MIEMBRO_LOCAL' %}selected{% endif %}>Miembros de la filial</option>
+                <option value="OTRA_FILIAL" {% if categoria_filtro == 'OTRA_FILIAL' %}selected{% endif %}>Miembros de otras filiales</option>
+                <option value="VISITANTE" {% if categoria_filtro == 'VISITANTE' %}selected{% endif %}>Visitantes</option>
+            </select>
+
+            <select name="estado" class="py-2 px-3 text-sm border border-zinc-200 rounded-lg bg-white text-zinc-700 outline-none">
+                <option value="">Todos los Estados</option>
+                <option value="PRESENTE" {% if estado_filtro == 'PRESENTE' %}selected{% endif %}>Presente</option>
+                <option value="TARDE" {% if estado_filtro == 'TARDE' %}selected{% endif %}>Tarde</option>
+                <option value="JUSTIFICADO" {% if estado_filtro == 'JUSTIFICADO' %}selected{% endif %}>Justificado</option>
+                <option value="AUSENTE" {% if estado_filtro == 'AUSENTE' %}selected{% endif %}>Ausente</option>
+            </select>
+
+            <input type="date" name="desde" value="{{ desde_str }}" class="py-2 px-2.5 text-sm border border-zinc-200 rounded-lg outline-none">
+            <input type="date" name="hasta" value="{{ hasta_str }}" class="py-2 px-2.5 text-sm border border-zinc-200 rounded-lg outline-none">
+
+            <button type="submit" class="bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg text-sm px-4 py-2 font-medium transition-colors">
+                Filtrar
+            </button>
+            <a href="{% url 'historial_asistencia' %}" class="text-xs text-zinc-500 hover:text-zinc-900 px-2 py-2">Limpiar</a>
+        </form>
+    </div>
+
+    <!-- Resumen por Miembro -->
+    <div class="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm mb-8">
+        <div class="p-4 border-b border-zinc-200">
+            <h3 class="text-base font-semibold text-zinc-900">Historial Consolidado por Miembro Empadronado</h3>
+            <p class="text-xs text-zinc-500">Haz clic en un miembro para abrir su ficha completa de asistencia.</p>
+        </div>
+        <table class="w-full text-left border-collapse text-xs">
+            <thead>
+                <tr class="bg-zinc-50/70">
+                    <th class="py-3 px-6 font-semibold text-zinc-500 uppercase border-b border-zinc-200">DNI</th>
+                    <th class="py-3 px-6 font-semibold text-zinc-500 uppercase border-b border-zinc-200">Miembro</th>
+                    <th class="py-3 px-6 font-semibold text-zinc-500 uppercase border-b border-zinc-200">Filial</th>
+                    <th class="py-3 px-4 font-semibold text-zinc-500 uppercase border-b border-zinc-200 text-center">Presentes</th>
+                    <th class="py-3 px-4 font-semibold text-zinc-500 uppercase border-b border-zinc-200 text-center">Tardes</th>
+                    <th class="py-3 px-4 font-semibold text-zinc-500 uppercase border-b border-zinc-200 text-center">Justif.</th>
+                    <th class="py-3 px-4 font-semibold text-zinc-500 uppercase border-b border-zinc-200 text-center">Ausentes</th>
+                    <th class="py-3 px-6 font-semibold text-zinc-500 uppercase border-b border-zinc-200 text-right">Ficha</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-100">
+                {% for m in resumen_por_miembro %}
+                <tr class="hover:bg-zinc-50">
+                    <td class="py-2.5 px-6 font-mono font-semibold text-zinc-800">{{ m.miembro__dni }}</td>
+                    <td class="py-2.5 px-6 font-semibold text-zinc-900">{{ m.miembro__apellidos }}, {{ m.miembro__nombres }}</td>
+                    <td class="py-2.5 px-6 text-zinc-600">{{ m.miembro__filial__nombre }}</td>
+                    <td class="py-2.5 px-4 text-center font-bold text-zinc-900">{{ m.presentes }}</td>
+                    <td class="py-2.5 px-4 text-center text-zinc-700">{{ m.tardes }}</td>
+                    <td class="py-2.5 px-4 text-center text-zinc-600">{{ m.justificados }}</td>
+                    <td class="py-2.5 px-4 text-center text-zinc-500">{{ m.ausentes }}</td>
+                    <td class="py-2.5 px-6 text-right">
+                        <a href="{% url 'historial_asistencia_miembro' uuid=m.miembro__uuid %}" class="text-zinc-700 hover:text-zinc-900 font-semibold">
+                            Detalle &rarr;
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="py-6 text-center text-zinc-500">No se registran asistencias de miembros empadronados con los filtros seleccionados.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Detalle Cronológico -->
+    <div class="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm">
+        <div class="p-4 border-b border-zinc-200">
+            <h3 class="text-base font-semibold text-zinc-900">Registros Individuales de Asistencia</h3>
+        </div>
+        <table class="w-full text-left border-collapse text-xs">
+            <thead>
+                <tr class="bg-zinc-50/70">
+                    <th class="py-3 px-6 font-semibold text-zinc-500 uppercase border-b border-zinc-200">Fecha</th>
+                    <th class="py-3 px-6 font-semibold text-zinc-500 uppercase border-b border-zinc-200">Evento / Sede</th>
+                    <th class="py-3 px-6 font-semibold text-zinc-500 uppercase border-b border-zinc-200">Asistente</th>
+                    <th class="py-3 px-6 font-semibold text-zinc-500 uppercase border-b border-zinc-200">Categoría / Filial</th>
+                    <th class="py-3 px-6 font-semibold text-zinc-500 uppercase border-b border-zinc-200 text-center">Estado</th>
+                    <th class="py-3 px-6 font-semibold text-zinc-500 uppercase border-b border-zinc-200 text-center">Método</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-100">
+                {% for reg in registros %}
+                <tr class="hover:bg-zinc-50">
+                    <td class="py-2.5 px-6 font-mono text-zinc-600">{{ reg.evento.fecha_inicio|date:"d/m/Y H:i" }}</td>
+                    <td class="py-2.5 px-6">
+                        <a href="{% url 'detalle_evento' id=reg.evento.id %}" class="font-semibold text-zinc-900 hover:underline">{{ reg.evento.nombre }}</a>
+                        <span class="block text-zinc-500">{{ reg.evento.filial.nombre }}</span>
+                    </td>
+                    <td class="py-2.5 px-6 font-medium text-zinc-900">
+                        {{ reg.nombre_completo }}
+                        <span class="font-mono text-zinc-500">({{ reg.identificacion_display }})</span>
+                    </td>
+                    <td class="py-2.5 px-6">
+                        {% if reg.tipo_asistente == 'OTRA_FILIAL' %}
+                            <span class="font-semibold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded">Otra filial: {{ reg.filial_display }}</span>
+                        {% elif reg.tipo_asistente == 'VISITANTE' %}
+                            <span class="font-semibold bg-zinc-200 text-zinc-800 px-2 py-0.5 rounded">VISITANTE</span>
+                        {% else %}
+                            <span class="text-zinc-600">{{ reg.filial_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="py-2.5 px-6 text-center font-semibold text-zinc-900">{{ reg.get_estado_display }}</td>
+                    <td class="py-2.5 px-6 text-center text-zinc-500">{{ reg.get_metodo_registro_display }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="py-6 text-center text-zinc-500">Sin registros para mostrar.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

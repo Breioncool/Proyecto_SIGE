@@ -1,0 +1,282 @@
+{% extends 'base.html' %}
+
+{% block title %}Verificador de Credencial QR{% endblock %}
+
+{% block content %}
+<div class="w-full print:hidden">
+    <!-- Banner Principal a Todo el Ancho -->
+    <div class="-mx-8 -mt-8 mb-8 px-8 py-6 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2.5 mb-1.5">
+                    <a href="{% url 'lista_miembros' %}" class="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition-colors bg-zinc-800 border border-zinc-700 px-2.5 py-1 rounded">
+                        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                        Volver a Miembros
+                    </a>
+                    <span class="text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">
+                        Control de Credenciales
+                    </span>
+                </div>
+                <h2 class="text-2xl font-semibold tracking-tight text-white">Verificador de Credencial QR</h2>
+                <p class="text-sm text-zinc-400 mt-1">Escanea una credencial con la cámara, sube la imagen del QR o consulta un código UUID en tiempo real.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estructura en 2 Columnas -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+        <!-- Columna Izquierda: Métodos de Escaneo y Verificación -->
+        <div class="space-y-6">
+            <!-- 1. Escanear con Cámara en Vivo -->
+            <div class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm">
+                <div class="flex items-center gap-3 mb-4 pb-3 border-b border-zinc-100">
+                    <div class="w-9 h-9 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-800">
+                        <i data-lucide="camera" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-semibold text-zinc-900">1. Escanear con Cámara en Vivo</h3>
+                        <p class="text-xs text-zinc-500">Utiliza la cámara del dispositivo para leer directamente el QR impreso.</p>
+                    </div>
+                </div>
+
+                <div id="reader" class="w-full rounded-lg overflow-hidden border border-zinc-200 mb-3 hidden"></div>
+                <div id="camera-error" class="hidden mb-3 p-3 bg-zinc-100 border border-zinc-300 text-zinc-800 rounded-lg text-xs"></div>
+
+                <div class="flex items-center gap-3">
+                    <button type="button" id="btn-iniciar-camara" class="bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg text-xs font-semibold px-4 py-2.5 transition-colors flex items-center gap-2">
+                        <i data-lucide="scan-line" class="w-4 h-4"></i>
+                        Iniciar Cámara QR
+                    </button>
+                    <button type="button" id="btn-detener-camara" class="hidden bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 rounded-lg text-xs font-semibold px-4 py-2.5 transition-colors">
+                        Detener Cámara
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. Subir Imagen de Credencial / QR -->
+            <div class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm">
+                <div class="flex items-center gap-3 mb-4 pb-3 border-b border-zinc-100">
+                    <div class="w-9 h-9 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-800">
+                        <i data-lucide="image-up" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-semibold text-zinc-900">2. Subir Imagen de Credencial / QR</h3>
+                        <p class="text-xs text-zinc-500">Analiza un archivo PNG o JPG descargado o capturado.</p>
+                    </div>
+                </div>
+
+                <form method="POST" enctype="multipart/form-data" class="space-y-4">
+                    {% csrf_token %}
+                    <div>
+                        <input type="file" name="imagen_qr" accept="image/*" required
+                               class="block w-full text-xs text-zinc-600 file:mr-4 file:py-2 file:px-3.5 file:rounded-lg file:border file:border-zinc-200 file:text-xs file:font-semibold file:bg-zinc-50 file:text-zinc-800 hover:file:bg-zinc-100 cursor-pointer border border-zinc-200 rounded-lg p-1.5">
+                    </div>
+                    <button type="submit" class="bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg text-xs font-semibold px-4 py-2.5 transition-colors flex items-center gap-2">
+                        <i data-lucide="search-check" class="w-4 h-4"></i>
+                        Analizar Imagen QR
+                    </button>
+                </form>
+            </div>
+
+            <!-- 3. Verificación por Código UUID -->
+            <div class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm">
+                <div class="flex items-center gap-3 mb-4 pb-3 border-b border-zinc-100">
+                    <div class="w-9 h-9 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-800">
+                        <i data-lucide="key-square" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-semibold text-zinc-900">3. Verificación por Código UUID</h3>
+                        <p class="text-xs text-zinc-500">Ingresa o pega manualmente el identificador UUID contenido en el QR.</p>
+                    </div>
+                </div>
+
+                <form method="GET" class="flex flex-col sm:flex-row gap-3">
+                    <input type="text" name="uuid" value="{{ uuid_consultado }}" placeholder="Ej: 550e8400-e29b-41d4-a716-446655440000"
+                           class="flex-1 border border-zinc-200 rounded-lg px-3 py-2 text-xs font-mono focus:ring-1 focus:ring-zinc-900 focus:border-zinc-900 outline-none">
+                    <button type="submit" class="bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg text-xs font-semibold px-4 py-2.5 transition-colors flex items-center justify-center gap-2">
+                        <i data-lucide="check-circle" class="w-4 h-4"></i>
+                        Verificar Código
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Columna Derecha: Resultado de la Verificación en Tiempo Real -->
+        <div>
+            {% if miembro_verificado %}
+                <div class="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm">
+                    <!-- Banner de Estado -->
+                    {% if miembro_verificado.estado == 'ACTIVO' %}
+                        <div class="bg-zinc-900 text-white p-5 flex items-center gap-3.5">
+                            <div class="w-10 h-10 rounded-lg bg-zinc-800 border border-zinc-700 flex items-center justify-center shrink-0">
+                                <i data-lucide="shield-check" class="w-6 h-6 text-white"></i>
+                            </div>
+                            <div>
+                                <p class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Resultado de Validación</p>
+                                <h3 class="text-base font-bold tracking-tight text-white">CREDENCIAL VÁLIDA — MIEMBRO ACTIVO HABILITADO</h3>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="bg-zinc-100 border-2 border-zinc-800 text-zinc-900 p-5 flex items-center gap-3.5 rounded-t-xl">
+                            <div class="w-10 h-10 rounded-lg bg-zinc-200 border border-zinc-300 flex items-center justify-center shrink-0">
+                                <i data-lucide="shield-alert" class="w-6 h-6 text-zinc-900"></i>
+                            </div>
+                            <div>
+                                <p class="text-[11px] uppercase tracking-wider text-zinc-600 font-semibold">Alerta de Validación</p>
+                                <h3 class="text-base font-bold tracking-tight text-zinc-900">CREDENCIAL INHABILITADA — ESTADO: {{ miembro_verificado.estado }}</h3>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- Ficha con Datos Verificados -->
+                    <div class="p-6 space-y-5">
+                        <div class="border-b border-zinc-100 pb-4">
+                            <span class="text-xs font-medium text-zinc-500 uppercase tracking-wider">Miembro Identificado</span>
+                            <h4 class="text-xl font-bold text-zinc-900 mt-0.5">{{ miembro_verificado.apellidos }}, {{ miembro_verificado.nombres }}</h4>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                            <div class="p-3 bg-zinc-50 border border-zinc-200/80 rounded-lg">
+                                <span class="block text-[11px] font-semibold text-zinc-500 uppercase">DNI</span>
+                                <span class="font-mono font-semibold text-zinc-900 mt-0.5 block">{{ miembro_verificado.dni }}</span>
+                            </div>
+                            <div class="p-3 bg-zinc-50 border border-zinc-200/80 rounded-lg">
+                                <span class="block text-[11px] font-semibold text-zinc-500 uppercase">Filial Asignada</span>
+                                <span class="font-semibold text-zinc-900 mt-0.5 block">{{ miembro_verificado.filial.nombre }}</span>
+                            </div>
+                            <div class="p-3 bg-zinc-50 border border-zinc-200/80 rounded-lg">
+                                <span class="block text-[11px] font-semibold text-zinc-500 uppercase">Estado Actual</span>
+                                <span class="inline-block mt-1 text-xs font-semibold px-2.5 py-0.5 rounded-full {% if miembro_verificado.estado == 'ACTIVO' %}bg-zinc-900 text-white{% else %}bg-zinc-200 text-zinc-700{% endif %}">
+                                    {{ miembro_verificado.estado }}
+                                </span>
+                            </div>
+                            <div class="p-3 bg-zinc-50 border border-zinc-200/80 rounded-lg">
+                                <span class="block text-[11px] font-semibold text-zinc-500 uppercase">Comisión Directiva Regional</span>
+                                <span class="font-semibold text-zinc-900 mt-0.5 block">
+                                    {% if miembro_verificado.es_comision_directiva and miembro_verificado.estado == 'ACTIVO' %}
+                                        Sí — Integrante Activo
+                                    {% else %}
+                                        No
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <div class="p-3 bg-zinc-50 border border-zinc-200/80 rounded-lg">
+                                <span class="block text-[11px] font-semibold text-zinc-500 uppercase">Fecha de Alta</span>
+                                <span class="font-medium text-zinc-900 mt-0.5 block">{{ miembro_verificado.fecha_alta|date:"d/m/Y" }}</span>
+                            </div>
+                            <div class="p-3 bg-zinc-50 border border-zinc-200/80 rounded-lg">
+                                <span class="block text-[11px] font-semibold text-zinc-500 uppercase">UUID de Credencial</span>
+                                <span class="font-mono text-[11px] text-zinc-700 mt-0.5 block break-all">{{ miembro_verificado.uuid }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Botones de Acción Rápida -->
+                        <div class="pt-4 border-t border-zinc-100 flex flex-wrap items-center gap-3">
+                            <a href="{% url 'credencial_miembro' uuid=miembro_verificado.uuid %}" class="bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg text-xs font-semibold px-4 py-2.5 transition-colors flex items-center gap-2">
+                                <i data-lucide="printer" class="w-4 h-4"></i>
+                                Ver Credencial Imprimible
+                            </a>
+                            {% if request.user.is_superuser or request.user.rol.nombre == 'ADMINISTRADOR' or request.user.rol.nombre == 'SECRETARIO' %}
+                            <a href="{% url 'modificar_miembro' uuid=miembro_verificado.uuid %}" class="bg-white border border-zinc-200 text-zinc-800 hover:bg-zinc-50 rounded-lg text-xs font-semibold px-4 py-2.5 transition-colors flex items-center gap-2">
+                                <i data-lucide="edit-2" class="w-4 h-4"></i>
+                                Editar Ficha
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% elif error_verificacion %}
+                <div role="alert" class="bg-white border-2 border-zinc-800 rounded-xl p-6 shadow-sm">
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-10 h-10 rounded-lg bg-zinc-100 border border-zinc-300 flex items-center justify-center shrink-0 text-zinc-900">
+                            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-bold text-zinc-900">No se pudo verificar la credencial</h3>
+                            <p class="text-sm text-zinc-600 mt-1">{{ error_verificacion }}</p>
+                            <div class="mt-4">
+                                <a href="{% url 'verificar_qr_miembro' %}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-700 bg-zinc-100 hover:bg-zinc-200 px-3 py-1.5 rounded-lg transition-colors">
+                                    Intentar nuevamente
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="bg-white border border-zinc-200 rounded-xl p-8 text-center shadow-sm">
+                    <div class="w-14 h-14 rounded-full bg-zinc-100 border border-zinc-200 flex items-center justify-center mx-auto mb-4 text-zinc-700">
+                        <i data-lucide="qr-code" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-zinc-900 mb-2">Esperando lectura de credencial</h3>
+                    <p class="text-sm text-zinc-500 max-w-md mx-auto">
+                        Escanea un código QR con la cámara, sube una imagen del QR o ingresa manualmente un código UUID para validar la vigencia y los datos del miembro en tiempo real.
+                    </p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script>
+    (function () {
+        const btnStart = document.getElementById('btn-iniciar-camara');
+        const btnStop = document.getElementById('btn-detener-camara');
+        const readerEl = document.getElementById('reader');
+        const errorEl = document.getElementById('camera-error');
+        let html5QrCode = null;
+
+        function showError(msg) {
+            errorEl.textContent = msg;
+            errorEl.classList.remove('hidden');
+        }
+
+        function stopCamera() {
+            if (html5QrCode) {
+                html5QrCode.stop().then(() => {
+                    html5QrCode.clear();
+                    readerEl.classList.add('hidden');
+                    btnStop.classList.add('hidden');
+                    btnStart.classList.remove('hidden');
+                }).catch(() => {
+                    readerEl.classList.add('hidden');
+                    btnStop.classList.add('hidden');
+                    btnStart.classList.remove('hidden');
+                });
+            }
+        }
+
+        btnStart.addEventListener('click', function () {
+            errorEl.classList.add('hidden');
+            if (typeof Html5Qrcode === 'undefined') {
+                showError('No se pudo cargar la librería del lector QR. Verifica la conexión o usa la carga de imagen.');
+                return;
+            }
+
+            readerEl.classList.remove('hidden');
+            btnStart.classList.add('hidden');
+            btnStop.classList.remove('hidden');
+
+            html5QrCode = new Html5Qrcode('reader');
+            html5QrCode.start(
+                { facingMode: 'environment' },
+                { fps: 10, qrbox: { width: 240, height: 240 } },
+                function (decodedText) {
+                    const cleanUuid = decodedText.trim();
+                    html5QrCode.stop().catch(() => {}).finally(() => {
+                        window.location.href = "{% url 'verificar_qr_miembro' %}?uuid=" + encodeURIComponent(cleanUuid);
+                    });
+                },
+                function () {}
+            ).catch(function () {
+                readerEl.classList.add('hidden');
+                btnStop.classList.add('hidden');
+                btnStart.classList.remove('hidden');
+                showError('No se pudo acceder a la cámara del navegador. Puedes usar la opción de subir una imagen del QR.');
+            });
+        });
+
+        btnStop.addEventListener('click', stopCamera);
+    })();
+</script>
+{% endblock %}

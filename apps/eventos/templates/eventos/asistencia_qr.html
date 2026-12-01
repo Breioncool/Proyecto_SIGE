@@ -1,0 +1,297 @@
+{% extends 'base.html' %}
+
+{% block title %}Asistencia por QR - {{ evento.nombre }}{% endblock %}
+
+{% block content %}
+<div class="w-full print:hidden">
+    <!-- Banner Superior -->
+    <div class="-mx-8 -mt-8 mb-8 px-8 py-6 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2.5 mb-1.5">
+                    <a href="{% url 'detalle_evento' id=evento.id %}" class="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition-colors bg-zinc-800 border border-zinc-700 px-2.5 py-1 rounded">
+                        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                        Volver al Evento
+                    </a>
+                    <span class="text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">
+                        {{ evento.filial.nombre }}
+                    </span>
+                </div>
+                <h2 class="text-2xl font-semibold tracking-tight text-white">Registro de Asistencia mediante QR</h2>
+                <p class="text-sm text-zinc-400 mt-1">
+                    {{ evento.nombre }} · Presentes: {{ resumen.presentes }} ({{ resumen.porcentaje_asistencia }}%)
+                    · Otras filiales: {{ resumen.otras_filiales_count }}
+                </p>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <a href="{% url 'asistencia_manual' id=evento.id %}" class="bg-zinc-800 border border-zinc-700 text-zinc-100 hover:bg-zinc-700 rounded-lg text-xs font-semibold px-3.5 py-2.5 transition-colors flex items-center gap-2">
+                    <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+                    Planilla Manual y Visitantes
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+        <!-- Columna Izquierda: Modalidades Autorizadas de Lectura QR -->
+        <div class="space-y-6">
+            <!-- 1. Cámara en Vivo -->
+            <div class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm">
+                <div class="flex items-center gap-3 mb-4 pb-3 border-b border-zinc-100">
+                    <div class="w-9 h-9 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-800">
+                        <i data-lucide="camera" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-semibold text-zinc-900">1. Escanear Credencial con Cámara</h3>
+                        <p class="text-xs text-zinc-500">Acepta credenciales de miembros activos de esta filial y de otras filiales.</p>
+                    </div>
+                </div>
+
+                <div id="reader" class="w-full rounded-lg overflow-hidden border border-zinc-200 mb-3 hidden"></div>
+                <div id="camera-error" class="hidden mb-3 p-3 bg-zinc-100 border border-zinc-300 text-zinc-800 rounded-lg text-xs"></div>
+
+                <div class="flex items-center gap-3">
+                    <button type="button" id="btn-iniciar-camara" class="bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg text-xs font-semibold px-4 py-2.5 transition-colors flex items-center gap-2">
+                        <i data-lucide="scan-line" class="w-4 h-4"></i>
+                        Iniciar Cámara QR
+                    </button>
+                    <button type="button" id="btn-detener-camara" class="hidden bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 rounded-lg text-xs font-semibold px-4 py-2.5 transition-colors">
+                        Detener Cámara
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. Subir Imagen del Código QR (alternativa sin cámara) -->
+            <div class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm">
+                <div class="flex items-center gap-3 mb-4 pb-3 border-b border-zinc-100">
+                    <div class="w-9 h-9 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-800">
+                        <i data-lucide="image-up" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-semibold text-zinc-900">2. Subir Imagen de Credencial QR</h3>
+                        <p class="text-xs text-zinc-500">Alternativa cuando el equipo no dispone de cámara: procesa el archivo PNG/JPG del QR.</p>
+                    </div>
+                </div>
+
+                <form method="POST" enctype="multipart/form-data" class="space-y-4">
+                    {% csrf_token %}
+                    <input type="file" name="imagen_qr" accept="image/*" required
+                           class="block w-full text-xs text-zinc-600 file:mr-4 file:py-2 file:px-3.5 file:rounded-lg file:border file:border-zinc-200 file:text-xs file:font-semibold file:bg-zinc-50 file:text-zinc-800 hover:file:bg-zinc-100 cursor-pointer border border-zinc-200 rounded-lg p-1.5">
+                    <button type="submit" class="bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg text-xs font-semibold px-4 py-2.5 transition-colors flex items-center gap-2">
+                        <i data-lucide="check-circle" class="w-4 h-4"></i>
+                        Procesar Imagen y Registrar Presente
+                    </button>
+                </form>
+            </div>
+
+            <!-- 3. Lector Óptico USB / Código UUID -->
+            <div class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm">
+                <div class="flex items-center gap-3 mb-4 pb-3 border-b border-zinc-100">
+                    <div class="w-9 h-9 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-800">
+                        <i data-lucide="key-square" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-semibold text-zinc-900">3. Lector USB o Código UUID</h3>
+                        <p class="text-xs text-zinc-500">Compatible con pistola lectora QR USB o ingreso directo del UUID desde sesión autorizada.</p>
+                    </div>
+                </div>
+
+                <form method="POST" id="form-qr-codigo" class="flex flex-col sm:flex-row gap-3">
+                    {% csrf_token %}
+                    <input type="text" name="codigo_qr" id="input-codigo-qr" autofocus
+                           placeholder="Escanee con lector o pegue el UUID..."
+                           class="flex-1 border border-zinc-200 rounded-lg px-3 py-2 text-xs font-mono focus:ring-1 focus:ring-zinc-900 outline-none">
+                    <button type="submit" class="bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg text-xs font-semibold px-4 py-2.5 transition-colors flex items-center justify-center gap-2">
+                        <i data-lucide="user-check" class="w-4 h-4"></i>
+                        Registrar Presente
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Columna Derecha: Confirmación Visual e Ingresos Recientes -->
+        <div class="space-y-6">
+            {% if resultado_qr %}
+                {% if resultado_qr.exito %}
+                <div role="status" class="bg-white border-2 border-zinc-900 rounded-xl overflow-hidden shadow-sm">
+                    <div class="bg-zinc-900 text-white p-5 flex items-center gap-3.5">
+                        <div class="w-10 h-10 rounded-lg bg-zinc-800 border border-zinc-700 flex items-center justify-center shrink-0">
+                            <i data-lucide="check-circle-2" class="w-6 h-6 text-white"></i>
+                        </div>
+                        <div>
+                            <p class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Confirmación de Ingreso</p>
+                            <h3 class="text-base font-bold tracking-tight text-white">ASISTENCIA REGISTRADA — PRESENTE</h3>
+                        </div>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <span class="text-xs font-medium text-zinc-500 uppercase">Miembro Acreditado</span>
+                                <h4 class="text-xl font-bold text-zinc-900 mt-0.5">{{ resultado_qr.miembro.apellidos }}, {{ resultado_qr.miembro.nombres }}</h4>
+                            </div>
+                            {% if resultado_qr.es_otra_filial %}
+                                <span class="text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-full">
+                                    MIEMBRO DE OTRA FILIAL
+                                </span>
+                            {% else %}
+                                <span class="text-xs font-semibold bg-zinc-900 text-white px-2.5 py-1 rounded-full">
+                                    MIEMBRO DE LA FILIAL
+                                </span>
+                            {% endif %}
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 text-sm">
+                            <div class="p-3 bg-zinc-50 border border-zinc-200 rounded-lg">
+                                <span class="block text-[11px] font-semibold text-zinc-500 uppercase">DNI</span>
+                                <span class="font-mono font-semibold text-zinc-900">{{ resultado_qr.miembro.dni }}</span>
+                            </div>
+                            <div class="p-3 {% if resultado_qr.es_otra_filial %}bg-amber-50 border border-amber-200{% else %}bg-zinc-50 border border-zinc-200{% endif %} rounded-lg">
+                                <span class="block text-[11px] font-semibold text-zinc-500 uppercase">Filial de Pertenencia</span>
+                                <span class="font-semibold text-zinc-900">{{ resultado_qr.miembro.filial.nombre }}</span>
+                            </div>
+                        </div>
+                        <p class="text-xs text-zinc-600">{{ resultado_qr.mensaje }}</p>
+                    </div>
+                </div>
+                {% elif resultado_qr.ya_registrado %}
+                <div role="alert" class="bg-amber-50 border-2 border-amber-300 rounded-xl p-6 shadow-sm">
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-10 h-10 rounded-lg bg-amber-100 border border-amber-300 flex items-center justify-center shrink-0 text-amber-800">
+                            <i data-lucide="info" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-bold text-amber-900">ASISTENCIA YA REGISTRADA PREVIAMENTE</h3>
+                            <p class="text-sm text-amber-800 mt-1">{{ resultado_qr.mensaje }}</p>
+                            {% if resultado_qr.miembro %}
+                            <p class="text-xs text-amber-700 mt-2 font-mono">
+                                DNI: {{ resultado_qr.miembro.dni }} · Filial: {{ resultado_qr.miembro.filial.nombre }}
+                            </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div role="alert" class="bg-red-50 border-2 border-red-200 rounded-xl p-6 shadow-sm">
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-10 h-10 rounded-lg bg-red-100 border border-red-200 flex items-center justify-center shrink-0 text-red-700">
+                            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-bold text-red-900">No se pudo registrar la asistencia</h3>
+                            <p class="text-sm text-red-800 mt-1">{{ resultado_qr.mensaje }}</p>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            {% else %}
+                <div class="bg-white border border-zinc-200 rounded-xl p-8 text-center shadow-sm">
+                    <div class="w-14 h-14 rounded-full bg-zinc-100 border border-zinc-200 flex items-center justify-center mx-auto mb-4 text-zinc-700">
+                        <i data-lucide="qr-code" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-zinc-900 mb-2">Listo para acreditar miembros</h3>
+                    <p class="text-sm text-zinc-500 max-w-md mx-auto">
+                        Escanea la credencial QR de un miembro activo (de <strong>{{ evento.filial.nombre }}</strong> o de otra filial) para registrar su asistencia como PRESENTE.
+                    </p>
+                </div>
+            {% endif %}
+
+            <!-- Últimos acreditados por QR -->
+            <div class="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm">
+                <div class="p-4 border-b border-zinc-200 flex items-center justify-between">
+                    <h4 class="text-sm font-semibold text-zinc-900">Últimas acreditaciones por QR en este evento</h4>
+                    <span class="text-xs text-zinc-500 font-mono">Total presentes: {{ resumen.presentes }}</span>
+                </div>
+                <table class="w-full text-left border-collapse text-xs">
+                    <tbody class="divide-y divide-zinc-100">
+                        {% for item in ultimos_registros_qr %}
+                        <tr class="hover:bg-zinc-50">
+                            <td class="py-2.5 px-4 font-mono font-semibold text-zinc-700">{{ item.identificacion_display }}</td>
+                            <td class="py-2.5 px-4">
+                                <span class="font-medium text-zinc-900">{{ item.nombre_completo }}</span>
+                                {% if item.tipo_asistente == 'OTRA_FILIAL' %}
+                                    <span class="ml-1.5 text-[10px] font-semibold bg-amber-100 text-amber-900 border border-amber-300 px-1.5 py-0.5 rounded">
+                                        Otra filial: {{ item.filial_display }}
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td class="py-2.5 px-4 text-right text-zinc-500 font-mono">{{ item.fecha_registro|date:"H:i:s" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="py-5 text-center text-zinc-500">Aún no hay acreditaciones mediante QR en este evento.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script>
+    (function () {
+        const btnStart = document.getElementById('btn-iniciar-camara');
+        const btnStop = document.getElementById('btn-detener-camara');
+        const readerEl = document.getElementById('reader');
+        const errorEl = document.getElementById('camera-error');
+        const inputCodigo = document.getElementById('input-codigo-qr');
+        const formCodigo = document.getElementById('form-qr-codigo');
+        let html5QrCode = null;
+        let enviando = false;
+
+        function mostrarError(msg) {
+            errorEl.textContent = msg;
+            errorEl.classList.remove('hidden');
+        }
+
+        function detenerCamara() {
+            if (html5QrCode) {
+                html5QrCode.stop().then(function () {
+                    html5QrCode.clear();
+                    readerEl.classList.add('hidden');
+                    btnStop.classList.add('hidden');
+                    btnStart.classList.remove('hidden');
+                }).catch(function () {
+                    readerEl.classList.add('hidden');
+                    btnStop.classList.add('hidden');
+                    btnStart.classList.remove('hidden');
+                });
+            }
+        }
+
+        btnStart.addEventListener('click', function () {
+            errorEl.classList.add('hidden');
+            if (typeof Html5Qrcode === 'undefined') {
+                mostrarError('No se pudo cargar el lector de cámara en vivo. Utilice la carga de imagen QR o el ingreso por lector/UUID.');
+                return;
+            }
+
+            readerEl.classList.remove('hidden');
+            btnStart.classList.add('hidden');
+            btnStop.classList.remove('hidden');
+
+            html5QrCode = new Html5Qrcode('reader');
+            html5QrCode.start(
+                { facingMode: 'environment' },
+                { fps: 10, qrbox: { width: 240, height: 240 } },
+                function (decodedText) {
+                    if (enviando) return;
+                    enviando = true;
+                    inputCodigo.value = decodedText.trim();
+                    html5QrCode.stop().catch(function () {}).finally(function () {
+                        formCodigo.submit();
+                    });
+                },
+                function () {}
+            ).catch(function () {
+                readerEl.classList.add('hidden');
+                btnStop.classList.add('hidden');
+                btnStart.classList.remove('hidden');
+                mostrarError('No fue posible acceder a la cámara del navegador. Puede subir la imagen del QR o ingresar el código mediante lector USB / UUID.');
+            });
+        });
+
+        btnStop.addEventListener('click', detenerCamara);
+    })();
+</script>
+{% endblock %}

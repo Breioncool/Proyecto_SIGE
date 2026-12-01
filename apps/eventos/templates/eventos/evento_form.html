@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto print:hidden">
+    <div class="mb-6">
+        <a href="{% if es_edicion %}{% url 'detalle_evento' id=evento.id %}{% else %}{% url 'lista_eventos' %}{% endif %}" class="inline-flex items-center gap-2 text-sm text-zinc-500 hover:text-zinc-900 transition-colors">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            Volver
+        </a>
+    </div>
+
+    <div class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm">
+        <div class="flex items-center gap-3 mb-6 pb-4 border-b border-zinc-100">
+            <div class="w-10 h-10 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-700">
+                <i data-lucide="calendar-days" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <h2 class="text-xl font-semibold text-zinc-900">{{ titulo }}</h2>
+                <p class="text-xs text-zinc-500">{{ subtitulo }}</p>
+            </div>
+        </div>
+
+        <form method="POST" class="space-y-5">
+            {% csrf_token %}
+
+            {% if form.errors %}
+                <div class="p-3 bg-red-50 text-red-700 border border-red-200 rounded-lg text-sm">
+                    Revisa los errores indicados en el formulario antes de guardar.
+                </div>
+            {% endif %}
+
+            <div>
+                <label class="block text-sm font-medium text-zinc-700 mb-1">Nombre del evento *</label>
+                {{ form.nombre }}
+                {% if form.nombre.errors %}
+                    <p class="text-xs text-red-600 mt-1">{{ form.nombre.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-zinc-700 mb-1">Descripción</label>
+                {{ form.descripcion }}
+                {% if form.descripcion.errors %}
+                    <p class="text-xs text-red-600 mt-1">{{ form.descripcion.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                    <label class="block text-sm font-medium text-zinc-700 mb-1">Fecha y hora de inicio *</label>
+                    {{ form.fecha_inicio }}
+                    {% if form.fecha_inicio.errors %}
+                        <p class="text-xs text-red-600 mt-1">{{ form.fecha_inicio.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-zinc-700 mb-1">Fecha y hora de finalización</label>
+                    {{ form.fecha_fin }}
+                    {% if form.fecha_fin.errors %}
+                        <p class="text-xs text-red-600 mt-1">{{ form.fecha_fin.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                    <label class="block text-sm font-medium text-zinc-700 mb-1">Filial asociada *</label>
+                    {{ form.filial }}
+                    {% if form.filial.errors %}
+                        <p class="text-xs text-red-600 mt-1">{{ form.filial.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-zinc-700 mb-1">Responsable *</label>
+                    {{ form.responsable }}
+                    {% if form.responsable.errors %}
+                        <p class="text-xs text-red-600 mt-1">{{ form.responsable.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-zinc-700 mb-1">Estado *</label>
+                {{ form.estado }}
+                {% if form.estado.errors %}
+                    <p class="text-xs text-red-600 mt-1">{{ form.estado.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div class="pt-4 border-t border-zinc-100 flex items-center justify-end gap-3">
+                <a href="{% if es_edicion %}{% url 'detalle_evento' id=evento.id %}{% else %}{% url 'lista_eventos' %}{% endif %}" class="bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 rounded-lg text-sm px-4 py-2 font-medium transition-colors">
+                    Cancelar
+                </a>
+                <button type="submit" class="bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg text-sm px-4 py-2 font-medium transition-colors flex items-center gap-2">
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    Guardar Evento
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+
+{% block title %}Mi Perfil{% endblock %}
+
+{% block content %}
+<div class="w-full max-w-5xl print:hidden">
+    <div class="mb-8">
+        <h2 class="text-2xl font-semibold text-zinc-900">Mi Perfil y Seguridad</h2>
+        <p class="text-sm text-zinc-500 mt-1">Administra tus datos personales y actualiza tu contraseña de acceso.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+        <!-- Tarjeta 1: Datos Personales -->
+        <div class="bg-white border border-zinc-200 rounded-xl p-6">
+            <div class="flex items-center gap-3 mb-6 pb-4 border-b border-zinc-100">
+                <div class="w-10 h-10 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-700">
+                    <i data-lucide="user" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-semibold text-zinc-900">Datos de la Cuenta</h3>
+                    <p class="text-xs text-zinc-500">Información personal asociada a tu usuario.</p>
+                </div>
+            </div>
+
+            <!-- Información de Rol y Filial (Solo lectura) -->
+            <div class="grid grid-cols-2 gap-4 mb-5 p-3.5 bg-zinc-50 border border-zinc-200/80 rounded-lg">
+                <div>
+                    <span class="block text-xs font-medium text-zinc-500 uppercase tracking-wider">Rol asignado</span>
+                    <span class="inline-block mt-1 text-xs font-semibold bg-zinc-800 text-white px-2.5 py-0.5 rounded-full">
+                        {{ request.user.rol.nombre|default:"SUPERUSUARIO" }}
+                    </span>
+                </div>
+                <div>
+                    <span class="block text-xs font-medium text-zinc-500 uppercase tracking-wider">Filial</span>
+                    <span class="block mt-1 text-sm font-medium text-zinc-900">
+                        {{ request.user.filial.nombre|default:"Todas las filiales" }}
+                    </span>
+                </div>
+            </div>
+
+            <form method="POST" class="space-y-4">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="actualizar_datos">
+
+                {% if perfil_form.errors %}
+                    <div class="p-3 bg-red-50 text-red-700 border border-red-200 rounded-lg text-sm">
+                        Por favor corrige los errores en tus datos personales.
+                    </div>
+                {% endif %}
+
+                <div>
+                    <label class="block text-sm font-medium text-zinc-700 mb-1">Nombre de usuario *</label>
+                    {{ perfil_form.username }}
+                    {% if perfil_form.username.errors %}
+                        <p class="text-xs text-red-600 mt-1">{{ perfil_form.username.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-zinc-700 mb-1">Nombres</label>
+                        {{ perfil_form.first_name }}
+                        {% if perfil_form.first_name.errors %}
+                            <p class="text-xs text-red-600 mt-1">{{ perfil_form.first_name.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-zinc-700 mb-1">Apellidos</label>
+                        {{ perfil_form.last_name }}
+                        {% if perfil_form.last_name.errors %}
+                            <p class="text-xs text-red-600 mt-1">{{ perfil_form.last_name.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-zinc-700 mb-1">Correo electrónico</label>
+                    {{ perfil_form.email }}
+                    {% if perfil_form.email.errors %}
+                        <p class="text-xs text-red-600 mt-1">{{ perfil_form.email.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="pt-3 border-t border-zinc-100 flex justify-end">
+                    <button type="submit" class="bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg text-sm px-4 py-2 font-medium transition-colors flex items-center gap-2">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        Guardar datos
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Tarjeta 2: Cambiar Contraseña -->
+        <div class="bg-white border border-zinc-200 rounded-xl p-6">
+            <div class="flex items-center gap-3 mb-6 pb-4 border-b border-zinc-100">
+                <div class="w-10 h-10 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-700">
+                    <i data-lucide="key-round" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-semibold text-zinc-900">Cambiar Contraseña</h3>
+                    <p class="text-xs text-zinc-500">Actualiza tu clave manteniendo tu sesión activa.</p>
+                </div>
+            </div>
+
+            <form method="POST" class="space-y-4">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="cambiar_password">
+
+                {% if password_form.non_field_errors %}
+                    <div class="p-3 bg-red-50 text-red-700 border border-red-200 rounded-lg text-sm">
+                        {{ password_form.non_field_errors.0 }}
+                    </div>
+                {% endif %}
+
+                <div>
+                    <label class="block text-sm font-medium text-zinc-700 mb-1">Contraseña actual *</label>
+                    {{ password_form.old_password }}
+                    {% if password_form.old_password.errors %}
+                        <p class="text-xs text-red-600 mt-1">{{ password_form.old_password.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-zinc-700 mb-1">Nueva contraseña *</label>
+                    {{ password_form.new_password1 }}
+                    {% if password_form.new_password1.errors %}
+                        <p class="text-xs text-red-600 mt-1">{{ password_form.new_password1.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-zinc-700 mb-1">Confirmar nueva contraseña *</label>
+                    {{ password_form.new_password2 }}
+                    {% if password_form.new_password2.errors %}
+                        <p class="text-xs text-red-600 mt-1">{{ password_form.new_password2.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="pt-3 border-t border-zinc-100 flex justify-end">
+                    <button type="submit" class="bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg text-sm px-4 py-2 font-medium transition-colors flex items-center gap-2">
+                        <i data-lucide="lock" class="w-4 h-4"></i>
+                        Actualizar contraseña
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+
+{% block title %}Recordatorios - {{ evento.nombre }}{% endblock %}
+
+{% block content %}
+<div class="w-full print:hidden">
+    <!-- Banner Superior -->
+    <div class="-mx-8 -mt-8 mb-8 px-8 py-6 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2.5 mb-1.5">
+                    <a href="{% url 'detalle_evento' id=evento.id %}" class="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition-colors bg-zinc-800 border border-zinc-700 px-2.5 py-1 rounded">
+                        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                        Volver al Evento
+                    </a>
+                    <span class="text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">
+                        {{ evento.filial.nombre }}
+                    </span>
+                </div>
+                <h2 class="text-2xl font-semibold tracking-tight text-white">Recordatorios por Correo Electrónico</h2>
+                <p class="text-sm text-zinc-400 mt-1">{{ evento.nombre }} · Inicio: {{ evento.fecha_inicio|date:"d/m/Y H:i" }} hs</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estado de SMTP y Destinatarios -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <div class="bg-white border border-zinc-200 border-l-4 {% if smtp_activo %}border-l-zinc-900{% else %}border-l-amber-500{% endif %} rounded-xl p-4 shadow-sm">
+            <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider block">Estado Servidor SMTP</span>
+            <p class="text-base font-bold text-zinc-900 mt-1">
+                {% if smtp_activo %}Configurado{% else %}Pendiente de configurar{% endif %}
+            </p>
+            <p class="text-[11px] text-zinc-500 mt-0.5">
+                {% if smtp_activo %}Listo para despacho vía django.core.mail{% else %}Defina EMAIL_HOST y credenciales en variables de entorno{% endif %}
+            </p>
+        </div>
+        <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-700 rounded-xl p-4 shadow-sm">
+            <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider block">Miembros con Correo</span>
+            <p class="text-2xl font-bold text-zinc-900 mt-1">{{ con_correo_count }}</p>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Destinatarios activos habilitados en {{ evento.filial.nombre }}</p>
+        </div>
+        <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-300 rounded-xl p-4 shadow-sm">
+            <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider block">Sin Correo Registrado</span>
+            <p class="text-2xl font-bold text-zinc-900 mt-1">{{ sin_correo_count }}</p>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Se omiten automáticamente sin generar intento fallido</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+        <!-- Columna Izquierda: Configurar Nuevo Recordatorio -->
+        {% if puede_editar %}
+        <div class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm">
+            <h3 class="text-base font-semibold text-zinc-900 mb-1">Programar Recordatorio</h3>
+            <p class="text-xs text-zinc-500 mb-5">Se permite un recordatorio por cada tipo para evitar envíos duplicados.</p>
+
+            {% if evento.estado != 'PROGRAMADO' %}
+            <div class="p-3 bg-zinc-100 border border-zinc-200 rounded-lg text-xs text-zinc-700">
+                Solo se pueden configurar nuevos recordatorios cuando el evento está en estado PROGRAMADO.
+            </div>
+            {% else %}
+            <form method="POST" class="space-y-4">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="configurar">
+
+                {% if form.non_field_errors %}
+                    <div class="p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-700">
+                        {{ form.non_field_errors.0 }}
+                    </div>
+                {% endif %}
+
+                <div>
+                    <label class="block text-sm font-medium text-zinc-700 mb-1">Tipo de recordatorio *</label>
+                    {{ form.tipo_recordatorio }}
+                    {% if form.tipo_recordatorio.errors %}
+                        <p class="text-xs text-red-600 mt-1">{{ form.tipo_recordatorio.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-zinc-700 mb-1">Fecha y hora programada</label>
+                    {{ form.fecha_programada }}
+                    <p class="text-[11px] text-zinc-500 mt-1">{{ form.fecha_programada.help_text }}</p>
+                    {% if form.fecha_programada.errors %}
+                        <p class="text-xs text-red-600 mt-1">{{ form.fecha_programada.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-zinc-700 mb-1">Mensaje adicional (opcional)</label>
+                    {{ form.mensaje_adicional }}
+                </div>
+
+                <div class="p-3 bg-zinc-50 border border-zinc-200 rounded-lg flex items-center gap-2.5">
+                    {{ form.enviar_ahora }}
+                    <label class="text-xs font-medium text-zinc-800">Procesar y enviar inmediatamente al guardar</label>
+                </div>
+
+                <button type="submit" class="w-full bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg text-xs font-semibold px-4 py-2.5 transition-colors flex items-center justify-center gap-2">
+                    <i data-lucide="mail-plus" class="w-4 h-4"></i>
+                    Guardar Configuración
+                </button>
+            </form>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Columna Derecha: Recordatorios Configurados y Bitácora de Envíos -->
+        <div class="{% if puede_editar %}lg:col-span-2{% else %}lg:col-span-3{% endif %} space-y-6">
+            <div class="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm">
+                <div class="p-4 border-b border-zinc-200">
+                    <h3 class="text-base font-semibold text-zinc-900">Recordatorios Configurados del Evento</h3>
+                    <p class="text-xs text-zinc-500">También pueden procesarse automáticamente con el comando <code>python manage.py enviar_recordatorios</code>.</p>
+                </div>
+
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-zinc-50/70">
+                            <th class="py-3 px-4 font-semibold text-zinc-500 uppercase border-b border-zinc-200">Tipo / Programación</th>
+                            <th class="py-3 px-4 font-semibold text-zinc-500 uppercase border-b border-zinc-200 text-center">Estado</th>
+                            <th class="py-3 px-4 font-semibold text-zinc-500 uppercase border-b border-zinc-200 text-center">Enviados / Errores / Omitidos</th>
+                            {% if puede_editar %}
+                            <th class="py-3 px-4 font-semibold text-zinc-500 uppercase border-b border-zinc-200 text-right">Acción</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-100">
+                        {% for r in recordatorios %}
+                        <tr class="hover:bg-zinc-50/60">
+                            <td class="py-3 px-4">
+                                <span class="font-semibold text-zinc-900 block text-sm">{{ r.get_tipo_recordatorio_display }}</span>
+                                <span class="text-zinc-500 font-mono">Prog: {{ r.fecha_programada|date:"d/m/Y H:i" }} hs</span>
+                                {% if r.detalle_resultado %}
+                                    <p class="text-[11px] text-zinc-500 mt-1">{{ r.detalle_resultado }}</p>
+                                {% endif %}
+                            </td>
+                            <td class="py-3 px-4 text-center">
+                                {% if r.estado == 'ENVIADO' %}
+                                    <span class="bg-zinc-900 text-white px-2.5 py-0.5 rounded-full font-medium">ENVIADO</span>
+                                {% elif r.estado == 'PENDIENTE' %}
+                                    <span class="bg-zinc-200 text-zinc-800 px-2.5 py-0.5 rounded-full font-medium">PENDIENTE</span>
+                                {% elif r.estado == 'CON_ERRORES' %}
+                                    <span class="bg-amber-100 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full font-medium">CON ERRORES</span>
+                                {% else %}
+                                    <span class="bg-zinc-100 text-zinc-500 border border-zinc-200 px-2.5 py-0.5 rounded-full font-medium">CANCELADO</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-3 px-4 text-center font-mono">
+                                <span class="font-bold text-zinc-900">{{ r.enviados_exitosos }}</span> env. ·
+                                <span class="{% if r.total_errores > 0 %}text-red-700 font-bold{% else %}text-zinc-500{% endif %}">{{ r.total_errores }}</span> err. ·
+                                <span class="text-zinc-500">{{ r.omitidos_sin_correo }}</span> s/correo
+                            </td>
+                            {% if puede_editar %}
+                            <td class="py-3 px-4 text-right">
+                                {% if evento.estado == 'PROGRAMADO' and r.estado != 'CANCELADO' %}
+                                <form method="POST" class="inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="accion" value="procesar_existente">
+                                    <input type="hidden" name="recordatorio_id" value="{{ r.id }}">
+                                    <button type="submit" class="bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg text-xs font-semibold px-3 py-1.5 transition-colors">
+                                        {% if r.estado == 'PENDIENTE' %}Enviar ahora{% else %}Reintentar pendientes{% endif %}
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="{% if puede_editar %}4{% else %}3{% endif %}" class="py-6 text-center text-zinc-500">
+                                No hay recordatorios configurados para este evento.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Bitácora por Destinatario -->
+            <div class="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm">
+                <div class="p-4 border-b border-zinc-200">
+                    <h4 class="text-sm font-semibold text-zinc-900">Registro Detallado de Despachos por Miembro</h4>
+                </div>
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-zinc-50/70">
+                            <th class="py-2.5 px-4 font-semibold text-zinc-500 uppercase border-b border-zinc-200">Miembro</th>
+                            <th class="py-2.5 px-4 font-semibold text-zinc-500 uppercase border-b border-zinc-200">Correo Destino</th>
+                            <th class="py-2.5 px-4 font-semibold text-zinc-500 uppercase border-b border-zinc-200">Recordatorio</th>
+                            <th class="py-2.5 px-4 font-semibold text-zinc-500 uppercase border-b border-zinc-200 text-center">Resultado</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-100">
+                        {% for env in envios_historial %}
+                        <tr class="hover:bg-zinc-50">
+                            <td class="py-2.5 px-4 font-medium text-zinc-900">{{ env.miembro.apellidos }}, {{ env.miembro.nombres }}</td>
+                            <td class="py-2.5 px-4 font-mono text-zinc-600">{{ env.correo_destino }}</td>
+                            <td class="py-2.5 px-4 text-zinc-600">{{ env.recordatorio.get_tipo_recordatorio_display }}</td>
+                            <td class="py-2.5 px-4 text-center">
+                                {% if env.estado == 'ENVIADO' %}
+                                    <span class="bg-zinc-900 text-white px-2 py-0.5 rounded-full font-medium">ENVIADO</span>
+                                {% else %}
+                                    <span class="bg-red-50 text-red-700 border border-red-200 px-2 py-0.5 rounded-full font-medium" title="{{ env.detalle_error }}">ERROR</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="py-5 text-center text-zinc-500">Aún no se registran envíos individuales para este evento.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

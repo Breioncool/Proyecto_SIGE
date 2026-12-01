@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+
+{% block title %}Administración{% endblock %}
+
+{% block content %}
+<div class="w-full print:hidden">
+    <!-- Banner Superior a Todo el Ancho -->
+    <div class="-mx-8 -mt-8 mb-8 px-8 py-6 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h2 class="text-2xl font-semibold text-white">Administración del Sistema</h2>
+                <p class="text-sm text-zinc-400 mt-1">Gestión centralizada de filiales (anexos), cuentas de usuario y roles institucionales.</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="{% url 'crear_filial' %}" class="bg-zinc-800 border border-zinc-700 text-zinc-100 hover:bg-zinc-700 rounded-lg text-xs px-3.5 py-2.5 font-semibold transition-colors flex items-center gap-2">
+                    <i data-lucide="building-2" class="w-4 h-4"></i>
+                    Nueva Filial
+                </a>
+                <a href="{% url 'crear_usuario' %}" class="bg-white text-zinc-900 hover:bg-zinc-200 rounded-lg text-xs px-3.5 py-2.5 font-semibold transition-colors flex items-center gap-2">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                    Nuevo Usuario
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tarjetas de Resumen Rápido en Blanco, Negro y Gris -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
+        <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-900 rounded-xl p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Filiales Registradas</span>
+                <div class="w-8 h-8 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-800">
+                    <i data-lucide="building-2" class="w-4 h-4"></i>
+                </div>
+            </div>
+            <p class="text-3xl font-bold text-zinc-900">{{ total_filiales }}</p>
+            <p class="text-xs text-zinc-600 font-medium mt-1">{{ filiales_activas }} activas actualmente</p>
+        </div>
+
+        <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-700 rounded-xl p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Usuarios del Sistema</span>
+                <div class="w-8 h-8 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-800">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                </div>
+            </div>
+            <p class="text-3xl font-bold text-zinc-900">{{ total_usuarios }}</p>
+            <p class="text-xs text-zinc-600 font-medium mt-1">{{ usuarios_activos }} cuentas con acceso activo</p>
+        </div>
+
+        <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-400 rounded-xl p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Roles Operativos</span>
+                <div class="w-8 h-8 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-800">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+                </div>
+            </div>
+            <p class="text-3xl font-bold text-zinc-900">{{ roles|length }}</p>
+            <p class="text-xs text-zinc-500 mt-1">Perfiles de control de acceso</p>
+        </div>
+    </div>
+
+    <!-- Sección 1: Gestión de Filiales -->
+    <div class="mb-10">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h3 class="text-lg font-semibold text-zinc-900">Filiales y Anexos</h3>
+                <p class="text-xs text-zinc-500">Sedes habilitadas para el empadronamiento de miembros y gestión de caja.</p>
+            </div>
+        </div>
+        <div class="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-zinc-50/70">
+                        <th class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3.5 px-6 border-b border-zinc-200">Nombre de Filial</th>
+                        <th class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3.5 px-6 border-b border-zinc-200">Dirección / Contacto</th>
+                        <th class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3.5 px-6 border-b border-zinc-200 text-center">Miembros</th>
+                        <th class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3.5 px-6 border-b border-zinc-200 text-center">Estado</th>
+                        <th class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3.5 px-6 border-b border-zinc-200 text-right">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for f in filiales %}
+                    <tr class="hover:bg-zinc-50/80 transition-colors">
+                        <td class="py-3.5 px-6 border-b border-zinc-100">
+                            <p class="text-sm font-semibold text-zinc-900">{{ f.nombre }}</p>
+                            {% if f.correo_electronico %}
+                                <p class="text-xs text-zinc-500">{{ f.correo_electronico }}</p>
+                            {% endif %}
+                        </td>
+                        <td class="py-3.5 px-6 border-b border-zinc-100 text-sm text-zinc-600">
+                            {{ f.direccion|default:"Sin dirección especificada" }}
+                            {% if f.telefono %}
+                                <span class="block text-xs text-zinc-400">Tel: {{ f.telefono }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3.5 px-6 border-b border-zinc-100 text-center">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-zinc-100 text-zinc-800">
+                                {{ f.num_miembros }}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-6 border-b border-zinc-100 text-center">
+                            {% if f.activa %}
+                                <span class="bg-zinc-900 text-white text-xs px-2.5 py-0.5 rounded-full font-medium">ACTIVA</span>
+                            {% else %}
+                                <span class="bg-zinc-100 text-zinc-600 border border-zinc-200 text-xs px-2.5 py-0.5 rounded-full font-medium">INACTIVA</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3.5 px-6 border-b border-zinc-100 text-right">
+                            <a href="{% url 'editar_filial' id=f.id %}" class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-700 bg-white border border-zinc-200 hover:bg-zinc-50 px-3 py-1.5 rounded-lg transition-colors">
+                                <i data-lucide="edit-2" class="w-3.5 h-3.5"></i>
+                                Editar
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="py-8 text-center text-sm text-zinc-500">
+                            No hay filiales registradas. Crea la primera usando el botón "Nueva Filial".
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Sección 2: Gestión de Usuarios y Roles -->
+    <div>
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h3 class="text-lg font-semibold text-zinc-900">Usuarios y Permisos</h3>
+                <p class="text-xs text-zinc-500">Cuentas de operadores administrativos, secretarios, tesoreros y pastores.</p>
+            </div>
+        </div>
+        <div class="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-zinc-50/70">
+                        <th class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3.5 px-6 border-b border-zinc-200">Usuario</th>
+                        <th class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3.5 px-6 border-b border-zinc-200">Nombre y Correo</th>
+                        <th class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3.5 px-6 border-b border-zinc-200">Rol Asignado</th>
+                        <th class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3.5 px-6 border-b border-zinc-200">Filial</th>
+                        <th class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3.5 px-6 border-b border-zinc-200 text-center">Estado</th>
+                        <th class="text-xs font-semibold text-zinc-500 uppercase tracking-wider py-3.5 px-6 border-b border-zinc-200 text-right">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in usuarios %}
+                    <tr class="hover:bg-zinc-50/80 transition-colors">
+                        <td class="py-3.5 px-6 border-b border-zinc-100">
+                            <span class="text-sm font-semibold text-zinc-900">@{{ u.username }}</span>
+                        </td>
+                        <td class="py-3.5 px-6 border-b border-zinc-100">
+                            <p class="text-sm text-zinc-900">{{ u.get_full_name|default:"Sin nombre especificado" }}</p>
+                            <p class="text-xs text-zinc-500">{{ u.email|default:"Sin correo registrado" }}</p>
+                        </td>
+                        <td class="py-3.5 px-6 border-b border-zinc-100">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-semibold bg-zinc-800 text-white">
+                                {{ u.rol.nombre|default:"SUPERUSER" }}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-6 border-b border-zinc-100 text-sm text-zinc-600">
+                            {{ u.filial.nombre|default:"Todas / General" }}
+                        </td>
+                        <td class="py-3.5 px-6 border-b border-zinc-100 text-center">
+                            {% if u.is_active %}
+                                <span class="bg-zinc-900 text-white text-xs px-2.5 py-0.5 rounded-full font-medium">ACTIVO</span>
+                            {% else %}
+                                <span class="bg-zinc-100 text-zinc-500 border border-zinc-200 text-xs px-2.5 py-0.5 rounded-full font-medium">INACTIVO</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3.5 px-6 border-b border-zinc-100 text-right">
+                            <a href="{% url 'editar_usuario' id=u.id %}" class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-700 bg-white border border-zinc-200 hover:bg-zinc-50 px-3 py-1.5 rounded-lg transition-colors">
+                                <i data-lucide="user-cog" class="w-3.5 h-3.5"></i>
+                                Editar
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

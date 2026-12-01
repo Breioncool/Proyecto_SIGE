@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}Historial de {{ miembro.apellidos }}, {{ miembro.nombres }}{% endblock %}
+
+{% block content %}
+<div class="w-full">
+    <div class="-mx-8 -mt-8 mb-8 px-8 py-6 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm print:hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2.5 mb-1.5">
+                    <a href="{% url 'historial_asistencia' %}" class="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition-colors bg-zinc-800 border border-zinc-700 px-2.5 py-1 rounded">
+                        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                        Volver al Historial
+                    </a>
+                    <span class="text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">
+                        DNI {{ miembro.dni }} · {{ miembro.filial.nombre }}
+                    </span>
+                </div>
+                <h2 class="text-2xl font-semibold tracking-tight text-white">{{ miembro.apellidos }}, {{ miembro.nombres }}</h2>
+                <p class="text-sm text-zinc-400 mt-1">Historial individual de asistencia a eventos institucionales.</p>
+            </div>
+            <button onclick="window.print()" class="bg-white text-zinc-900 hover:bg-zinc-200 rounded-lg text-xs font-semibold px-4 py-2.5 transition-colors flex items-center gap-2">
+                <i data-lucide="printer" class="w-4 h-4"></i>
+                Imprimir Historial
+            </button>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-4 mb-6">
+        <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-900 rounded-xl p-4 shadow-sm">
+            <span class="text-xs font-semibold text-zinc-500 uppercase block">Presentes</span>
+            <p class="text-2xl font-bold text-zinc-900 mt-1">{{ presentes }}</p>
+        </div>
+        <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-700 rounded-xl p-4 shadow-sm">
+            <span class="text-xs font-semibold text-zinc-500 uppercase block">Tardanzas</span>
+            <p class="text-2xl font-bold text-zinc-900 mt-1">{{ tardes }}</p>
+        </div>
+        <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-500 rounded-xl p-4 shadow-sm">
+            <span class="text-xs font-semibold text-zinc-500 uppercase block">Justificados</span>
+            <p class="text-2xl font-bold text-zinc-900 mt-1">{{ justificados }}</p>
+        </div>
+        <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-300 rounded-xl p-4 shadow-sm">
+            <span class="text-xs font-semibold text-zinc-500 uppercase block">Ausentes</span>
+            <p class="text-2xl font-bold text-zinc-900 mt-1">{{ ausentes }}</p>
+        </div>
+        <div class="bg-zinc-900 text-white rounded-xl p-4 shadow-sm col-span-2 sm:col-span-1">
+            <span class="text-xs font-semibold text-zinc-400 uppercase block">% Asistencia</span>
+            <p class="text-2xl font-bold font-mono text-white mt-1">{{ porcentaje }}%</p>
+        </div>
+    </div>
+
+    <div class="bg-white border border-zinc-200 rounded-xl p-4 mb-6 shadow-sm print:hidden">
+        <form method="GET" class="flex flex-wrap items-center gap-3">
+            <span class="text-xs font-semibold text-zinc-600">Filtrar período:</span>
+            <input type="date" name="desde" value="{{ desde_str }}" class="py-1.5 px-3 text-xs border border-zinc-200 rounded-lg outline-none">
+            <input type="date" name="hasta" value="{{ hasta_str }}" class="py-1.5 px-3 text-xs border border-zinc-200 rounded-lg outline-none">
+            <button type="submit" class="bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg text-xs px-3.5 py-2 font-medium">Aplicar</button>
+            {% if desde_str or hasta_str %}
+                <a href="{% url 'historial_asistencia_miembro' uuid=miembro.uuid %}" class="text-xs text-zinc-500 hover:text-zinc-900">Limpiar</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm">
+        <table class="w-full text-left border-collapse text-xs">
+            <thead>
+                <tr class="bg-zinc-50/70">
+                    <th class="py-3 px-6 font-semibold text-zinc-500 uppercase border-b border-zinc-200">Fecha del Evento</th>
+                    <th class="py-3 px-6 font-semibold text-zinc-500 uppercase border-b border-zinc-200">Evento</th>
+                    <th class="py-3 px-6 font-semibold text-zinc-500 uppercase border-b border-zinc-200 text-center">Estado</th>
+                    <th class="py-3 px-6 font-semibold text-zinc-500 uppercase border-b border-zinc-200 text-center">Método</th>
+                    <th class="py-3 px-6 font-semibold text-zinc-500 uppercase border-b border-zinc-200">Observación</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-100">
+                {% for a in asistencias %}
+                <tr class="hover:bg-zinc-50">
+                    <td class="py-3 px-6 font-mono text-zinc-700">{{ a.evento.fecha_inicio|date:"d/m/Y H:i" }} hs</td>
+                    <td class="py-3 px-6 font-semibold text-zinc-900">
+                        <a href="{% url 'detalle_evento' id=a.evento.id %}" class="hover:underline">{{ a.evento.nombre }}</a>
+                    </td>
+                    <td class="py-3 px-6 text-center font-semibold text-zinc-900">{{ a.get_estado_display }}</td>
+                    <td class="py-3 px-6 text-center text-zinc-600">{{ a.get_metodo_registro_display }}</td>
+                    <td class="py-3 px-6 text-zinc-500">{{ a.observacion|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="py-8 text-center text-zinc-500">Este miembro aún no registra asistencias en el período consultado.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

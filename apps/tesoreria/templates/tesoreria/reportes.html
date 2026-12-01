@@ -1,0 +1,469 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ titulo_reporte }}{% endblock %}
+
+{% block content %}
+<div class="w-full">
+    <!-- Barra de Control y Configuración del Reporte (Oculta al imprimir) -->
+    <div class="-mx-8 -mt-8 mb-8 px-8 py-4 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm print:hidden">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <a href="{% url 'dashboard_tesoreria' %}" class="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition-colors bg-zinc-800 border border-zinc-700 px-3 py-1.5 rounded-lg">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                    Volver
+                </a>
+                <span class="text-sm font-semibold text-white">Generador de Reportes Financieros</span>
+            </div>
+            
+            <div class="flex flex-wrap items-center gap-3">
+                <form method="GET" class="flex flex-wrap items-center gap-2">
+                    <!-- Selector de Tipo de Reporte -->
+                    <div class="flex items-center gap-1.5">
+                        <label class="text-xs text-zinc-400 font-medium">Tipo:</label>
+                        <select name="tipo" onchange="this.form.submit()" class="py-1 px-2.5 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
+                            <option value="balance" {% if tipo_reporte == 'balance' %}selected{% endif %}>Balance General</option>
+                            <option value="ingresos" {% if tipo_reporte == 'ingresos' %}selected{% endif %}>Solo Ingresos / Aportes</option>
+                            <option value="egresos" {% if tipo_reporte == 'egresos' %}selected{% endif %}>Solo Gastos / Egresos</option>
+                            <option value="top_aportantes" {% if tipo_reporte == 'top_aportantes' %}selected{% endif %}>Mayores Aportantes</option>
+                            <option value="anulados" {% if tipo_reporte == 'anulados' %}selected{% endif %}>Movimientos Anulados</option>
+                        </select>
+                    </div>
+
+                    <!-- Filtro por Filial -->
+                    <div class="flex items-center gap-1.5">
+                        <label class="text-xs text-zinc-400 font-medium">Filial:</label>
+                        <select name="filial" class="py-1 px-2.5 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
+                            <option value="">Todas las Filiales</option>
+                            {% for f in filiales %}
+                                <option value="{{ f.id }}" {% if filial_id|stringformat:"s" == f.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ f.nombre }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Subfiltro dinámico según tipo -->
+                    {% if tipo_reporte == 'ingresos' %}
+                    <div class="flex items-center gap-1.5">
+                        <label class="text-xs text-zinc-400 font-medium">Concepto:</label>
+                        <select name="concepto" class="py-1 px-2 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
+                            <option value="">Todos los Conceptos</option>
+                            {% for c_code, c_label in conceptos_choices %}
+                                <option value="{{ c_code }}" {% if concepto_filtro == c_code %}selected{% endif %}>{{ c_label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% elif tipo_reporte == 'egresos' %}
+                    <div class="flex items-center gap-1.5">
+                        <label class="text-xs text-zinc-400 font-medium">Categoría:</label>
+                        <select name="categoria" class="py-1 px-2 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
+                            <option value="">Todas las Categorías</option>
+                            {% for cat_code, cat_label in categorias_choices %}
+                                <option value="{{ cat_code }}" {% if categoria_filtro == cat_code %}selected{% endif %}>{{ cat_label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+
+                    <!-- Rango de Fechas -->
+                    <div class="flex items-center gap-1.5">
+                        <label class="text-xs text-zinc-400 font-medium">Desde:</label>
+                        <input type="date" name="desde" value="{{ fecha_desde }}" class="py-1 px-2 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <label class="text-xs text-zinc-400 font-medium">Hasta:</label>
+                        <input type="date" name="hasta" value="{{ fecha_hasta }}" class="py-1 px-2 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
+                    </div>
+
+                    <button type="submit" class="bg-zinc-800 border border-zinc-700 hover:bg-zinc-700 text-zinc-200 rounded-lg text-xs px-3 py-1.5 font-medium transition-colors">
+                        Generar
+                    </button>
+                    {% if filial_id or fecha_desde or fecha_hasta or concepto_filtro or categoria_filtro or tipo_reporte != 'balance' %}
+                    <a href="{% url 'reportes_tesoreria' %}" class="text-xs text-zinc-400 hover:text-white px-1">Limpiar</a>
+                    {% endif %}
+                </form>
+
+                <button onclick="window.print()" class="bg-white text-zinc-900 hover:bg-zinc-200 rounded-lg text-xs font-semibold px-4 py-2 transition-colors flex items-center gap-2 shadow-sm">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    Imprimir Informe Oficial
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DOCUMENTO EJECUTIVO DE REPORTE -->
+    <div class="max-w-4xl mx-auto bg-white border border-zinc-200 rounded-xl p-8 sm:p-10 shadow-sm print:shadow-none print:border-none print:p-0 print:max-w-none">
+        
+        <!-- Membrete y Encabezado Oficial -->
+        <div class="border-b-2 border-zinc-900 pb-5 mb-6">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                <div>
+                    <h1 class="text-lg font-bold uppercase tracking-wider text-zinc-900">Sistema Integrado de Gestión Eclesiástica</h1>
+                    <h2 class="text-2xl font-bold tracking-tight text-zinc-900 mt-0.5">{{ titulo_reporte }}</h2>
+                    <p class="text-xs text-zinc-600 mt-1">{{ subtitulo_reporte }}</p>
+                </div>
+                <div class="text-left sm:text-right text-xs text-zinc-500 border-l sm:border-l-0 pl-3 sm:pl-0 border-zinc-200">
+                    <p class="font-medium text-zinc-700">Informe N° TES-{% now "Ymd" %}</p>
+                    <p class="mt-0.5">Fecha de Emisión: <span class="font-semibold text-zinc-900">{% now "d/m/Y H:i" %}</span></p>
+                    <p class="mt-0.5">Período: <span class="font-semibold text-zinc-800">{% if fecha_desde or fecha_hasta %}{{ fecha_desde|default:"Inicio" }} al {{ fecha_hasta|default:"Actual" }}{% else %}Histórico acumulado{% endif %}</span></p>
+                    <p class="mt-0.5">Operador: <span class="text-zinc-800">@{{ request.user.username }} ({{ request.user.rol.nombre|default:"ADMIN" }})</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 1. RESUMEN CLAVE SEGÚN EL TIPO DE REPORTE -->
+        {% if tipo_reporte == 'ingresos' %}
+            <!-- Cifras de Solo Ingresos -->
+            <div class="mb-6 p-4 bg-zinc-50 border border-zinc-200 rounded-lg">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center sm:text-left">
+                    <div>
+                        <span class="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Concepto Filtrado</span>
+                        <span class="text-sm font-bold text-zinc-900 block mt-0.5">
+                            {% if concepto_filtro %}{{ concepto_filtro }}{% else %}TODOS LOS CONCEPTOS{% endif %}
+                        </span>
+                    </div>
+                    <div>
+                        <span class="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Filial / Sede</span>
+                        <span class="text-sm font-bold text-zinc-900 block mt-0.5">
+                            {% if filial_seleccionada %}{{ filial_seleccionada.nombre }}{% else %}Todas las Filiales{% endif %}
+                        </span>
+                    </div>
+                    <div>
+                        <span class="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Recibos Emitidos</span>
+                        <span class="text-sm font-bold text-zinc-900 block mt-0.5">{{ cant_ingresos_especificos }}</span>
+                    </div>
+                    <div>
+                        <span class="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Total Recaudado</span>
+                        <span class="text-lg font-bold font-mono text-zinc-900 block mt-0.5">${{ total_ingresos_especificos }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de Ingresos Específicos -->
+            <div class="mb-8">
+                <div class="border border-zinc-200 rounded-lg overflow-hidden">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-zinc-100 border-b border-zinc-200">
+                                <th class="py-2.5 px-3 font-semibold text-zinc-700 w-10 text-center">N°</th>
+                                <th class="py-2.5 px-3 font-semibold text-zinc-700">Recibo</th>
+                                <th class="py-2.5 px-3 font-semibold text-zinc-700">Fecha</th>
+                                <th class="py-2.5 px-4 font-semibold text-zinc-700">Concepto</th>
+                                <th class="py-2.5 px-4 font-semibold text-zinc-700">Miembro Aportante</th>
+                                <th class="py-2.5 px-4 font-semibold text-zinc-700">Filial</th>
+                                <th class="py-2.5 px-4 font-semibold text-zinc-900 text-right">Importe ($)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-zinc-100">
+                            {% for r in ingresos_especificos %}
+                            <tr class="hover:bg-zinc-50">
+                                <td class="py-2 px-3 text-center text-zinc-400">{{ forloop.counter }}</td>
+                                <td class="py-2 px-3 font-mono font-medium text-zinc-800">#{{ r.numero_recibo }}</td>
+                                <td class="py-2 px-3 text-zinc-600">{{ r.fecha_emision|date:"d/m/Y" }}</td>
+                                <td class="py-2 px-4 font-medium text-zinc-900">{{ r.get_concepto_display }}</td>
+                                <td class="py-2 px-4 text-zinc-800">
+                                    {% if r.miembro %}{{ r.miembro.apellidos }}, {{ r.miembro.nombres }} (DNI: {{ r.miembro.dni }}){% else %}<span class="italic text-zinc-400">Aporte anónimo</span>{% endif %}
+                                </td>
+                                <td class="py-2 px-4 text-zinc-600">{{ r.filial.nombre }}</td>
+                                <td class="py-2 px-4 text-right font-mono font-bold text-zinc-900">${{ r.monto }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="py-6 text-center text-zinc-500">No se registran ingresos con los filtros indicados.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        {% elif tipo_reporte == 'egresos' %}
+            <!-- Cifras de Solo Gastos -->
+            <div class="mb-6 p-4 bg-zinc-50 border border-zinc-200 rounded-lg">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center sm:text-left">
+                    <div>
+                        <span class="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Categoría Filtrada</span>
+                        <span class="text-sm font-bold text-zinc-900 block mt-0.5">
+                            {% if categoria_filtro %}{{ categoria_filtro }}{% else %}TODAS LAS CATEGORÍAS{% endif %}
+                        </span>
+                    </div>
+                    <div>
+                        <span class="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Filial / Sede</span>
+                        <span class="text-sm font-bold text-zinc-900 block mt-0.5">
+                            {% if filial_seleccionada %}{{ filial_seleccionada.nombre }}{% else %}Todas las Filiales{% endif %}
+                        </span>
+                    </div>
+                    <div>
+                        <span class="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Comprobantes</span>
+                        <span class="text-sm font-bold text-zinc-900 block mt-0.5">{{ cant_egresos_especificos }}</span>
+                    </div>
+                    <div>
+                        <span class="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Total Gastado</span>
+                        <span class="text-lg font-bold font-mono text-zinc-900 block mt-0.5">${{ total_egresos_especificos }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de Egresos Específicos -->
+            <div class="mb-8">
+                <div class="border border-zinc-200 rounded-lg overflow-hidden">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-zinc-100 border-b border-zinc-200">
+                                <th class="py-2.5 px-3 font-semibold text-zinc-700 w-10 text-center">N°</th>
+                                <th class="py-2.5 px-3 font-semibold text-zinc-700">Fecha</th>
+                                <th class="py-2.5 px-3 font-semibold text-zinc-700">Comprobante</th>
+                                <th class="py-2.5 px-4 font-semibold text-zinc-700">Categoría</th>
+                                <th class="py-2.5 px-4 font-semibold text-zinc-700">Descripción del Gasto</th>
+                                <th class="py-2.5 px-4 font-semibold text-zinc-700">Filial</th>
+                                <th class="py-2.5 px-4 font-semibold text-zinc-900 text-right">Monto ($)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-zinc-100">
+                            {% for e in egresos_especificos %}
+                            <tr class="hover:bg-zinc-50">
+                                <td class="py-2 px-3 text-center text-zinc-400">{{ forloop.counter }}</td>
+                                <td class="py-2 px-3 text-zinc-600">{{ e.fecha_gasto|date:"d/m/Y" }}</td>
+                                <td class="py-2 px-3 font-mono font-medium text-zinc-800">{{ e.numero_comprobante|default:"Sin comp." }}</td>
+                                <td class="py-2 px-4 font-semibold text-zinc-900">{{ e.get_categoria_display }}</td>
+                                <td class="py-2 px-4 text-zinc-800">{{ e.descripcion }}</td>
+                                <td class="py-2 px-4 text-zinc-600">{{ e.filial.nombre }}</td>
+                                <td class="py-2 px-4 text-right font-mono font-bold text-zinc-900">${{ e.monto }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="py-6 text-center text-zinc-500">No se registran gastos con los filtros indicados.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        {% elif tipo_reporte == 'top_aportantes' %}
+            <!-- Ranking de Mayores Aportes -->
+            <div class="mb-8">
+                <div class="border border-zinc-200 rounded-lg overflow-hidden">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-zinc-100 border-b border-zinc-200">
+                                <th class="py-2.5 px-3 font-semibold text-zinc-700 w-10 text-center">N°</th>
+                                <th class="py-2.5 px-3 font-semibold text-zinc-700">DNI</th>
+                                <th class="py-2.5 px-4 font-semibold text-zinc-700">Miembro Aportante</th>
+                                <th class="py-2.5 px-4 font-semibold text-zinc-700">Filial Asignada</th>
+                                <th class="py-2.5 px-3 font-semibold text-zinc-700 text-center">Recibos Emitidos</th>
+                                <th class="py-2.5 px-4 font-semibold text-zinc-900 text-right">Total Acumulado ($)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-zinc-100">
+                            {% for a in top_aportantes %}
+                            <tr class="hover:bg-zinc-50">
+                                <td class="py-2 px-3 text-center text-zinc-400">{{ forloop.counter }}</td>
+                                <td class="py-2 px-3 font-mono font-medium text-zinc-800">{{ a.miembro__dni }}</td>
+                                <td class="py-2 px-4 font-semibold text-zinc-900">{{ a.miembro__apellidos }}, {{ a.miembro__nombres }}</td>
+                                <td class="py-2 px-4 text-zinc-600">{{ a.filial__nombre }}</td>
+                                <td class="py-2 px-3 text-center text-zinc-700 font-medium">{{ a.cantidad }}</td>
+                                <td class="py-2 px-4 text-right font-mono font-bold text-zinc-900">${{ a.total_aportado }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="py-6 text-center text-zinc-500">No hay aportes nominados en el período.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        {% elif tipo_reporte == 'anulados' %}
+            <!-- Resumen de Anulados -->
+            <div class="mb-6 p-4 bg-zinc-50 border border-zinc-200 rounded-lg">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center sm:text-left">
+                    <div>
+                        <span class="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Recibos Anulados</span>
+                        <span class="text-sm font-bold text-zinc-900 block mt-0.5">{{ cant_ingresos_anulados }}</span>
+                    </div>
+                    <div>
+                        <span class="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Monto Ingresos Anulados</span>
+                        <span class="text-lg font-bold font-mono text-zinc-900 block mt-0.5">${{ total_ingresos_anulados }}</span>
+                    </div>
+                    <div>
+                        <span class="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Egresos Anulados</span>
+                        <span class="text-sm font-bold text-zinc-900 block mt-0.5">{{ cant_egresos_anulados }}</span>
+                    </div>
+                    <div>
+                        <span class="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Monto Egresos Anulados</span>
+                        <span class="text-lg font-bold font-mono text-zinc-900 block mt-0.5">${{ total_egresos_anulados }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de Recibos de Ingreso Anulados -->
+            <div class="mb-8">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2">Recibos de Ingreso Anulados</h3>
+                <div class="border border-zinc-200 rounded-lg overflow-hidden">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-zinc-100 border-b border-zinc-200">
+                                <th class="py-2.5 px-3 font-semibold text-zinc-700">Recibo</th>
+                                <th class="py-2.5 px-3 font-semibold text-zinc-700">Emisión</th>
+                                <th class="py-2.5 px-3 font-semibold text-zinc-700">Anulación</th>
+                                <th class="py-2.5 px-4 font-semibold text-zinc-700">Concepto / Filial</th>
+                                <th class="py-2.5 px-4 font-semibold text-zinc-700">Motivo de Anulación</th>
+                                <th class="py-2.5 px-4 font-semibold text-zinc-900 text-right">Importe ($)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-zinc-100">
+                            {% for r in ingresos_anulados %}
+                            <tr class="hover:bg-zinc-50">
+                                <td class="py-2 px-3 font-mono font-medium text-zinc-800">#{{ r.numero_recibo }}</td>
+                                <td class="py-2 px-3 text-zinc-600">{{ r.fecha_emision|date:"d/m/Y" }}</td>
+                                <td class="py-2 px-3 text-zinc-600">{{ r.fecha_anulacion|date:"d/m/Y"|default:"-" }}</td>
+                                <td class="py-2 px-4 text-zinc-800">
+                                    <span class="font-semibold">{{ r.get_concepto_display }}</span>
+                                    <span class="block text-zinc-500">{{ r.filial.nombre }}</span>
+                                </td>
+                                <td class="py-2 px-4 text-red-800">{{ r.motivo_anulacion|default:"Sin motivo especificado" }}</td>
+                                <td class="py-2 px-4 text-right font-mono font-bold text-zinc-900">${{ r.monto }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="py-5 text-center text-zinc-500">No hay recibos de ingreso anulados con los filtros seleccionados.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tabla de Egresos Anulados -->
+            <div class="mb-8">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2">Egresos Anulados</h3>
+                <div class="border border-zinc-200 rounded-lg overflow-hidden">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-zinc-100 border-b border-zinc-200">
+                                <th class="py-2.5 px-3 font-semibold text-zinc-700">Fecha Gasto</th>
+                                <th class="py-2.5 px-3 font-semibold text-zinc-700">Anulación</th>
+                                <th class="py-2.5 px-4 font-semibold text-zinc-700">Categoría / Descripción</th>
+                                <th class="py-2.5 px-4 font-semibold text-zinc-700">Motivo de Anulación</th>
+                                <th class="py-2.5 px-4 font-semibold text-zinc-900 text-right">Monto ($)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-zinc-100">
+                            {% for e in egresos_anulados %}
+                            <tr class="hover:bg-zinc-50">
+                                <td class="py-2 px-3 text-zinc-600">{{ e.fecha_gasto|date:"d/m/Y" }}</td>
+                                <td class="py-2 px-3 text-zinc-600">{{ e.fecha_anulacion|date:"d/m/Y"|default:"-" }}</td>
+                                <td class="py-2 px-4 text-zinc-800">
+                                    <span class="font-semibold">{{ e.get_categoria_display }}</span> — {{ e.descripcion }}
+                                    <span class="block text-zinc-500">{{ e.filial.nombre }}</span>
+                                </td>
+                                <td class="py-2 px-4 text-red-800">{{ e.motivo_anulacion|default:"Sin motivo especificado" }}</td>
+                                <td class="py-2 px-4 text-right font-mono font-bold text-zinc-900">${{ e.monto }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="py-5 text-center text-zinc-500">No hay egresos anulados con los filtros seleccionados.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        {% else %}
+            <!-- Balance General Consolidado (Las 4 cifras y desgloses de composición) -->
+            <div class="mb-6 p-4 bg-zinc-50 border border-zinc-200 rounded-lg">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div>
+                        <span class="block text-[11px] font-semibold text-zinc-500 uppercase">Ingresos Válidos</span>
+                        <span class="text-xl font-bold font-mono text-zinc-900 block mt-0.5">${{ total_ingresos }}</span>
+                        <span class="text-[10px] text-zinc-600 font-medium">{{ cant_ingresos }} recibos emitidos</span>
+                    </div>
+                    <div>
+                        <span class="block text-[11px] font-semibold text-zinc-500 uppercase">Egresos Pagados</span>
+                        <span class="text-xl font-bold font-mono text-zinc-900 block mt-0.5">${{ total_egresos }}</span>
+                        <span class="text-[10px] text-zinc-600 font-medium">{{ cant_egresos }} gastos registrados</span>
+                    </div>
+                    <div class="bg-zinc-900 text-white p-2.5 rounded-md">
+                        <span class="block text-[10px] font-semibold text-zinc-300 uppercase">Superávit Neto</span>
+                        <span class="text-xl font-bold font-mono text-white block mt-0.5">${{ saldo_periodo }}</span>
+                        <span class="text-[10px] text-zinc-400">Disponible en caja</span>
+                    </div>
+                    <div>
+                        <span class="block text-[11px] font-semibold text-zinc-500 uppercase">Anulados Auditados</span>
+                        <span class="text-xl font-bold font-mono text-zinc-900 block mt-0.5">${{ total_ingresos_anulados }}</span>
+                        <span class="text-[10px] text-zinc-500 block">{{ cant_ingresos_anulados }} recibos / {{ cant_egresos_anulados }} egresos</span>
+                        <a href="?tipo=anulados&filial={{ filial_id }}&desde={{ fecha_desde }}&hasta={{ fecha_hasta }}" class="text-[10px] font-semibold text-zinc-800 hover:underline print:hidden">Ver motivos &rarr;</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Desgloses Comparativos de Ingresos y Egresos -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
+                <!-- Ingresos -->
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2">Composición de Ingresos</h3>
+                    <div class="border border-zinc-200 rounded-lg overflow-hidden">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-zinc-100 border-b border-zinc-200">
+                                    <th class="py-2.5 px-3 font-semibold text-zinc-700">Concepto</th>
+                                    <th class="py-2.5 px-2 text-center font-semibold text-zinc-700">Recibos</th>
+                                    <th class="py-2.5 px-3 text-right font-semibold text-zinc-900">Total ($)</th>
+                                    <th class="py-2.5 px-2 text-right font-semibold text-zinc-600">%</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-zinc-100">
+                                {% for item in desglose_ingresos %}
+                                <tr class="hover:bg-zinc-50">
+                                    <td class="py-2 px-3 font-medium text-zinc-900">{{ item.label }}</td>
+                                    <td class="py-2 px-2 text-center text-zinc-600">{{ item.cantidad }}</td>
+                                    <td class="py-2 px-3 text-right font-mono font-semibold text-zinc-900">${{ item.total }}</td>
+                                    <td class="py-2 px-2 text-right font-mono text-zinc-500">{{ item.porcentaje }}%</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Egresos -->
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2">Composición de Gastos</h3>
+                    <div class="border border-zinc-200 rounded-lg overflow-hidden">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-zinc-100 border-b border-zinc-200">
+                                    <th class="py-2.5 px-3 font-semibold text-zinc-700">Categoría</th>
+                                    <th class="py-2.5 px-2 text-center font-semibold text-zinc-700">Comprob.</th>
+                                    <th class="py-2.5 px-3 text-right font-semibold text-zinc-900">Total ($)</th>
+                                    <th class="py-2.5 px-2 text-right font-semibold text-zinc-600">%</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-zinc-100">
+                                {% for item in desglose_egresos %}
+                                <tr class="hover:bg-zinc-50">
+                                    <td class="py-2 px-3 font-medium text-zinc-900">{{ item.label }}</td>
+                                    <td class="py-2 px-2 text-center text-zinc-600">{{ item.cantidad }}</td>
+                                    <td class="py-2 px-3 text-right font-mono font-semibold text-zinc-900">${{ item.total }}</td>
+                                    <td class="py-2 px-2 text-right font-mono text-zinc-500">{{ item.porcentaje }}%</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- 3. PIE INFORMATIVO DEL DOCUMENTO -->
+        <div class="border-t border-zinc-200 pt-5 mt-6 text-center text-[10px] text-zinc-400">
+            Documento de auditoría financiera emitido por el Sistema Integrado de Gestión Eclesiástica (SIGE). Validez institucional interna.
+        </div>
+
+    </div>
+</div>
+{% endblock %}
