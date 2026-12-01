@@ -5,10 +5,10 @@
 {% block content %}
 <div class="w-full">
     <!-- Barra de Configuración y Filtros del Reporte (Oculta al imprimir) -->
-    <div class="-mx-8 -mt-8 mb-8 px-8 py-4 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm print:hidden">
+    <div class="-mx-4 -mt-4 mb-6 px-4 py-4 sm:-mx-6 sm:-mt-6 sm:px-6 lg:-mx-8 lg:-mt-8 lg:mb-8 lg:px-8 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm print:hidden">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="flex items-center gap-3">
-                <a href="{% url 'lista_miembros' %}" class="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition-colors bg-zinc-800 border border-zinc-700 px-3 py-1.5 rounded-lg">
+                <a href="{% url 'lista_miembros' %}" class="shrink-0 inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition-colors bg-zinc-800 border border-zinc-700 px-3 py-1.5 rounded-lg">
                     <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
                     Volver
                 </a>
@@ -16,11 +16,11 @@
             </div>
             
             <div class="flex flex-wrap items-center gap-3">
-                <form method="GET" class="flex flex-wrap items-center gap-2">
+                <form method="GET" class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                     <!-- Selector de Tipo de Reporte -->
-                    <div class="flex items-center gap-1.5">
-                        <label class="text-xs text-zinc-400 font-medium">Tipo:</label>
-                        <select name="tipo" onchange="this.form.submit()" class="py-1 px-2.5 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
+                    <div class="flex items-center gap-1.5 w-full sm:w-auto">
+                        <label class="text-xs text-zinc-400 font-medium shrink-0">Tipo:</label>
+                        <select name="tipo" onchange="this.form.submit()" class="flex-1 sm:flex-initial py-1.5 sm:py-1 px-2.5 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
                             <option value="padron" {% if tipo_reporte == 'padron' %}selected{% endif %}>Padrón con Filtros</option>
                             <option value="directiva" {% if tipo_reporte == 'directiva' %}selected{% endif %}>Solo Comisión Directiva</option>
                             <option value="censo" {% if tipo_reporte == 'censo' %}selected{% endif %}>Censo por Filiales</option>
@@ -28,9 +28,9 @@
                     </div>
 
                     <!-- Filtro por Filial -->
-                    <div class="flex items-center gap-1.5">
-                        <label class="text-xs text-zinc-400 font-medium">Filial:</label>
-                        <select name="filial" class="py-1 px-2.5 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
+                    <div class="flex items-center gap-1.5 w-full sm:w-auto">
+                        <label class="text-xs text-zinc-400 font-medium shrink-0">Filial:</label>
+                        <select name="filial" class="flex-1 sm:flex-initial py-1.5 sm:py-1 px-2.5 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
                             <option value="">Todas las Filiales</option>
                             {% for f in filiales %}
                                 <option value="{{ f.id }}" {% if filial_id|stringformat:"s" == f.id|stringformat:"s" %}selected{% endif %}>
@@ -42,9 +42,9 @@
 
                     <!-- Filtro por Estado (para padrón y censo) -->
                     {% if tipo_reporte != 'directiva' %}
-                    <div class="flex items-center gap-1.5">
-                        <label class="text-xs text-zinc-400 font-medium">Estado:</label>
-                        <select name="estado" class="py-1 px-2.5 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
+                    <div class="flex items-center gap-1.5 w-full sm:w-auto">
+                        <label class="text-xs text-zinc-400 font-medium shrink-0">Estado:</label>
+                        <select name="estado" class="flex-1 sm:flex-initial py-1.5 sm:py-1 px-2.5 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
                             <option value="">Todos los Estados</option>
                             <option value="ACTIVO" {% if estado_filtro == 'ACTIVO' %}selected{% endif %}>Solo Activos</option>
                             <option value="INACTIVO" {% if estado_filtro == 'INACTIVO' %}selected{% endif %}>Solo Inactivos</option>
@@ -53,7 +53,7 @@
                     </div>
                     {% endif %}
 
-                    <button type="submit" class="bg-zinc-800 border border-zinc-700 hover:bg-zinc-700 text-zinc-200 rounded-lg text-xs px-3 py-1.5 font-medium transition-colors">
+                    <button type="submit" class="w-full sm:w-auto bg-zinc-800 border border-zinc-700 hover:bg-zinc-700 text-zinc-200 rounded-lg text-xs px-3 py-1.5 font-medium transition-colors">
                         Generar Reporte
                     </button>
                     {% if filial_id or estado_filtro or tipo_reporte != 'padron' %}
@@ -61,7 +61,7 @@
                     {% endif %}
                 </form>
 
-                <button onclick="window.print()" class="bg-white text-zinc-900 hover:bg-zinc-200 rounded-lg text-xs font-semibold px-4 py-2 transition-colors flex items-center gap-2 shadow-sm">
+                <button onclick="window.print()" class="w-full sm:w-auto justify-center bg-white text-zinc-900 hover:bg-zinc-200 rounded-lg text-xs font-semibold px-4 py-2 transition-colors flex items-center gap-2 shadow-sm">
                     <i data-lucide="printer" class="w-4 h-4"></i>
                     Imprimir Informe Oficial
                 </button>
@@ -70,7 +70,7 @@
     </div>
 
     <!-- DOCUMENTO EJECUTIVO DE REPORTE -->
-    <div class="max-w-4xl mx-auto bg-white border border-zinc-200 rounded-xl p-8 sm:p-10 shadow-sm print:shadow-none print:border-none print:p-0 print:max-w-none">
+    <div class="max-w-4xl mx-auto bg-white border border-zinc-200 rounded-xl p-5 sm:p-10 shadow-sm print:shadow-none print:border-none print:p-0 print:max-w-none">
         
         <!-- Membrete y Encabezado Oficial -->
         <div class="border-b-2 border-zinc-900 pb-5 mb-6">
@@ -122,7 +122,7 @@
         {% if tipo_reporte == 'censo' %}
             <!-- Censo Resumido Comparativo por Filial -->
             <div class="mb-8">
-                <div class="border border-zinc-200 rounded-lg overflow-hidden">
+                <div class="border border-zinc-200 rounded-lg overflow-hidden overflow-x-auto">
                     <table class="w-full text-left border-collapse text-xs">
                         <thead>
                             <tr class="bg-zinc-100 border-b border-zinc-200">
@@ -152,7 +152,7 @@
         {% else %}
             <!-- Padrón Filtrado de Miembros (ej: solo miembros activos de tal filial) -->
             <div class="mb-8">
-                <div class="border border-zinc-200 rounded-lg overflow-hidden">
+                <div class="border border-zinc-200 rounded-lg overflow-hidden overflow-x-auto">
                     <table class="w-full text-left border-collapse text-xs">
                         <thead>
                             <tr class="bg-zinc-100 border-b border-zinc-200">

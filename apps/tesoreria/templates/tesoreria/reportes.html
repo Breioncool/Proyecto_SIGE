@@ -5,10 +5,10 @@
 {% block content %}
 <div class="w-full">
     <!-- Barra de Control y Configuración del Reporte (Oculta al imprimir) -->
-    <div class="-mx-8 -mt-8 mb-8 px-8 py-4 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm print:hidden">
+    <div class="-mx-4 -mt-4 mb-6 px-4 py-4 sm:-mx-6 sm:-mt-6 sm:px-6 lg:-mx-8 lg:-mt-8 lg:mb-8 lg:px-8 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm print:hidden">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="flex items-center gap-3">
-                <a href="{% url 'dashboard_tesoreria' %}" class="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition-colors bg-zinc-800 border border-zinc-700 px-3 py-1.5 rounded-lg">
+                <a href="{% url 'dashboard_tesoreria' %}" class="shrink-0 inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition-colors bg-zinc-800 border border-zinc-700 px-3 py-1.5 rounded-lg">
                     <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
                     Volver
                 </a>
@@ -16,11 +16,11 @@
             </div>
             
             <div class="flex flex-wrap items-center gap-3">
-                <form method="GET" class="flex flex-wrap items-center gap-2">
+                <form method="GET" class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                     <!-- Selector de Tipo de Reporte -->
-                    <div class="flex items-center gap-1.5">
-                        <label class="text-xs text-zinc-400 font-medium">Tipo:</label>
-                        <select name="tipo" onchange="this.form.submit()" class="py-1 px-2.5 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
+                    <div class="flex items-center gap-1.5 w-full sm:w-auto">
+                        <label class="text-xs text-zinc-400 font-medium shrink-0">Tipo:</label>
+                        <select name="tipo" onchange="this.form.submit()" class="flex-1 sm:flex-initial py-1.5 sm:py-1 px-2.5 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
                             <option value="balance" {% if tipo_reporte == 'balance' %}selected{% endif %}>Balance General</option>
                             <option value="ingresos" {% if tipo_reporte == 'ingresos' %}selected{% endif %}>Solo Ingresos / Aportes</option>
                             <option value="egresos" {% if tipo_reporte == 'egresos' %}selected{% endif %}>Solo Gastos / Egresos</option>
@@ -30,9 +30,9 @@
                     </div>
 
                     <!-- Filtro por Filial -->
-                    <div class="flex items-center gap-1.5">
-                        <label class="text-xs text-zinc-400 font-medium">Filial:</label>
-                        <select name="filial" class="py-1 px-2.5 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
+                    <div class="flex items-center gap-1.5 w-full sm:w-auto">
+                        <label class="text-xs text-zinc-400 font-medium shrink-0">Filial:</label>
+                        <select name="filial" class="flex-1 sm:flex-initial py-1.5 sm:py-1 px-2.5 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
                             <option value="">Todas las Filiales</option>
                             {% for f in filiales %}
                                 <option value="{{ f.id }}" {% if filial_id|stringformat:"s" == f.id|stringformat:"s" %}selected{% endif %}>
@@ -44,9 +44,9 @@
 
                     <!-- Subfiltro dinámico según tipo -->
                     {% if tipo_reporte == 'ingresos' %}
-                    <div class="flex items-center gap-1.5">
-                        <label class="text-xs text-zinc-400 font-medium">Concepto:</label>
-                        <select name="concepto" class="py-1 px-2 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
+                    <div class="flex items-center gap-1.5 w-full sm:w-auto">
+                        <label class="text-xs text-zinc-400 font-medium shrink-0">Concepto:</label>
+                        <select name="concepto" class="flex-1 sm:flex-initial py-1.5 sm:py-1 px-2 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
                             <option value="">Todos los Conceptos</option>
                             {% for c_code, c_label in conceptos_choices %}
                                 <option value="{{ c_code }}" {% if concepto_filtro == c_code %}selected{% endif %}>{{ c_label }}</option>
@@ -54,9 +54,9 @@
                         </select>
                     </div>
                     {% elif tipo_reporte == 'egresos' %}
-                    <div class="flex items-center gap-1.5">
-                        <label class="text-xs text-zinc-400 font-medium">Categoría:</label>
-                        <select name="categoria" class="py-1 px-2 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
+                    <div class="flex items-center gap-1.5 w-full sm:w-auto">
+                        <label class="text-xs text-zinc-400 font-medium shrink-0">Categoría:</label>
+                        <select name="categoria" class="flex-1 sm:flex-initial py-1.5 sm:py-1 px-2 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
                             <option value="">Todas las Categorías</option>
                             {% for cat_code, cat_label in categorias_choices %}
                                 <option value="{{ cat_code }}" {% if categoria_filtro == cat_code %}selected{% endif %}>{{ cat_label }}</option>
@@ -66,17 +66,17 @@
                     {% endif %}
 
                     <!-- Rango de Fechas -->
-                    <div class="flex items-center gap-1.5">
-                        <label class="text-xs text-zinc-400 font-medium">Desde:</label>
-                        <input type="date" name="desde" value="{{ fecha_desde }}" class="py-1 px-2 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
+                    <div class="flex items-center gap-1.5 w-full sm:w-auto">
+                        <label class="text-xs text-zinc-400 font-medium shrink-0">Desde:</label>
+                        <input type="date" name="desde" value="{{ fecha_desde }}" class="flex-1 sm:flex-initial py-1.5 sm:py-1 px-2 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
                     </div>
 
-                    <div class="flex items-center gap-1.5">
-                        <label class="text-xs text-zinc-400 font-medium">Hasta:</label>
-                        <input type="date" name="hasta" value="{{ fecha_hasta }}" class="py-1 px-2 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
+                    <div class="flex items-center gap-1.5 w-full sm:w-auto">
+                        <label class="text-xs text-zinc-400 font-medium shrink-0">Hasta:</label>
+                        <input type="date" name="hasta" value="{{ fecha_hasta }}" class="flex-1 sm:flex-initial py-1.5 sm:py-1 px-2 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
                     </div>
 
-                    <button type="submit" class="bg-zinc-800 border border-zinc-700 hover:bg-zinc-700 text-zinc-200 rounded-lg text-xs px-3 py-1.5 font-medium transition-colors">
+                    <button type="submit" class="w-full sm:w-auto bg-zinc-800 border border-zinc-700 hover:bg-zinc-700 text-zinc-200 rounded-lg text-xs px-3 py-1.5 font-medium transition-colors">
                         Generar
                     </button>
                     {% if filial_id or fecha_desde or fecha_hasta or concepto_filtro or categoria_filtro or tipo_reporte != 'balance' %}
@@ -84,7 +84,7 @@
                     {% endif %}
                 </form>
 
-                <button onclick="window.print()" class="bg-white text-zinc-900 hover:bg-zinc-200 rounded-lg text-xs font-semibold px-4 py-2 transition-colors flex items-center gap-2 shadow-sm">
+                <button onclick="window.print()" class="w-full sm:w-auto justify-center bg-white text-zinc-900 hover:bg-zinc-200 rounded-lg text-xs font-semibold px-4 py-2 transition-colors flex items-center gap-2 shadow-sm">
                     <i data-lucide="printer" class="w-4 h-4"></i>
                     Imprimir Informe Oficial
                 </button>
@@ -93,7 +93,7 @@
     </div>
 
     <!-- DOCUMENTO EJECUTIVO DE REPORTE -->
-    <div class="max-w-4xl mx-auto bg-white border border-zinc-200 rounded-xl p-8 sm:p-10 shadow-sm print:shadow-none print:border-none print:p-0 print:max-w-none">
+    <div class="max-w-4xl mx-auto bg-white border border-zinc-200 rounded-xl p-5 sm:p-10 shadow-sm print:shadow-none print:border-none print:p-0 print:max-w-none">
         
         <!-- Membrete y Encabezado Oficial -->
         <div class="border-b-2 border-zinc-900 pb-5 mb-6">
@@ -142,7 +142,7 @@
 
             <!-- Tabla de Ingresos Específicos -->
             <div class="mb-8">
-                <div class="border border-zinc-200 rounded-lg overflow-hidden">
+                <div class="border border-zinc-200 rounded-lg overflow-hidden overflow-x-auto">
                     <table class="w-full text-left border-collapse text-xs">
                         <thead>
                             <tr class="bg-zinc-100 border-b border-zinc-200">
@@ -207,7 +207,7 @@
 
             <!-- Tabla de Egresos Específicos -->
             <div class="mb-8">
-                <div class="border border-zinc-200 rounded-lg overflow-hidden">
+                <div class="border border-zinc-200 rounded-lg overflow-hidden overflow-x-auto">
                     <table class="w-full text-left border-collapse text-xs">
                         <thead>
                             <tr class="bg-zinc-100 border-b border-zinc-200">
@@ -244,7 +244,7 @@
         {% elif tipo_reporte == 'top_aportantes' %}
             <!-- Ranking de Mayores Aportes -->
             <div class="mb-8">
-                <div class="border border-zinc-200 rounded-lg overflow-hidden">
+                <div class="border border-zinc-200 rounded-lg overflow-hidden overflow-x-auto">
                     <table class="w-full text-left border-collapse text-xs">
                         <thead>
                             <tr class="bg-zinc-100 border-b border-zinc-200">
@@ -302,7 +302,7 @@
             <!-- Tabla de Recibos de Ingreso Anulados -->
             <div class="mb-8">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2">Recibos de Ingreso Anulados</h3>
-                <div class="border border-zinc-200 rounded-lg overflow-hidden">
+                <div class="border border-zinc-200 rounded-lg overflow-hidden overflow-x-auto">
                     <table class="w-full text-left border-collapse text-xs">
                         <thead>
                             <tr class="bg-zinc-100 border-b border-zinc-200">
@@ -340,7 +340,7 @@
             <!-- Tabla de Egresos Anulados -->
             <div class="mb-8">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2">Egresos Anulados</h3>
-                <div class="border border-zinc-200 rounded-lg overflow-hidden">
+                <div class="border border-zinc-200 rounded-lg overflow-hidden overflow-x-auto">
                     <table class="w-full text-left border-collapse text-xs">
                         <thead>
                             <tr class="bg-zinc-100 border-b border-zinc-200">
@@ -406,7 +406,7 @@
                 <!-- Ingresos -->
                 <div>
                     <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2">Composición de Ingresos</h3>
-                    <div class="border border-zinc-200 rounded-lg overflow-hidden">
+                    <div class="border border-zinc-200 rounded-lg overflow-hidden overflow-x-auto">
                         <table class="w-full text-left border-collapse text-xs">
                             <thead>
                                 <tr class="bg-zinc-100 border-b border-zinc-200">
@@ -433,7 +433,7 @@
                 <!-- Egresos -->
                 <div>
                     <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2">Composición de Gastos</h3>
-                    <div class="border border-zinc-200 rounded-lg overflow-hidden">
+                    <div class="border border-zinc-200 rounded-lg overflow-hidden overflow-x-auto">
                         <table class="w-full text-left border-collapse text-xs">
                             <thead>
                                 <tr class="bg-zinc-100 border-b border-zinc-200">

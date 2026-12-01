@@ -11,19 +11,19 @@
     {% else %}
 
     <!-- Banner Principal a Todo el Ancho -->
-    <div class="-mx-8 -mt-8 mb-8 px-8 py-6 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm">
+    <div class="-mx-4 -mt-4 mb-6 px-4 py-5 sm:-mx-6 sm:-mt-6 sm:px-6 sm:py-6 lg:-mx-8 lg:-mt-8 lg:mb-8 lg:px-8 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-2.5 mb-1.5">
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2.5 mb-1.5">
                     <span class="text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">
                         Caja Operativa
                     </span>
                     <span class="text-xs text-zinc-400 flex items-center gap-1">
-                        <i data-lucide="building-2" class="w-3.5 h-3.5"></i>
+                        <i data-lucide="building-2" class="w-3.5 h-3.5 shrink-0"></i>
                         {{ filial.nombre }}
                     </span>
                 </div>
-                <h2 class="text-2xl font-semibold tracking-tight text-white">Tesorería - {{ filial.nombre }}</h2>
+                <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-white break-words">Tesorería - {{ filial.nombre }}</h2>
                 <p class="text-sm text-zinc-400 mt-1">Control de ingresos, egresos comprobables, emisión de recibos y balance en tiempo real.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2.5">
@@ -47,13 +47,13 @@
 
     <!-- Selector de Filial (si hay varias disponibles) -->
     {% if filiales|length > 1 %}
-    <div class="bg-white border border-zinc-200 rounded-xl p-3.5 mb-6 flex items-center justify-between gap-4 shadow-sm">
+    <div class="bg-white border border-zinc-200 rounded-xl p-3.5 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 shadow-sm">
         <div class="flex items-center gap-2">
-            <i data-lucide="building" class="w-4 h-4 text-zinc-500"></i>
+            <i data-lucide="building" class="w-4 h-4 text-zinc-500 shrink-0"></i>
             <span class="text-xs font-semibold text-zinc-600 uppercase tracking-wider">Filial en Consulta:</span>
         </div>
-        <form method="GET" class="flex items-center gap-2">
-            <select name="filial" onchange="this.form.submit()" class="py-1 px-3 text-xs border border-zinc-200 rounded-lg focus:ring-1 focus:ring-zinc-900 outline-none bg-white text-zinc-800 font-medium">
+        <form method="GET" class="flex items-center gap-2 w-full sm:w-auto">
+            <select name="filial" onchange="this.form.submit()" class="w-full sm:w-auto py-1.5 sm:py-1 px-3 text-xs border border-zinc-200 rounded-lg focus:ring-1 focus:ring-zinc-900 outline-none bg-white text-zinc-800 font-medium">
                 {% for f in filiales %}
                     <option value="{{ f.id }}" {% if f.id == filial.id %}selected{% endif %}>{{ f.nombre }}</option>
                 {% endfor %}
@@ -63,25 +63,25 @@
     {% endif %}
 
     <!-- KPIs Financieros en Monocromo -->
-    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-8">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-900 rounded-xl p-5 shadow-sm">
             <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider block">Saldo Operativo Actual</span>
-            <p class="text-3xl font-bold text-zinc-900 font-mono mt-1">${{ saldo }}</p>
+            <p class="text-2xl sm:text-3xl font-bold text-zinc-900 font-mono mt-1 break-all sm:break-normal">${{ saldo }}</p>
             <p class="text-[11px] text-zinc-500 mt-1">Disponible neto en caja</p>
         </div>
         <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-700 rounded-xl p-5 shadow-sm">
             <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider block">Ingresos Válidos</span>
-            <p class="text-3xl font-bold text-zinc-900 font-mono mt-1">${{ total_ingresos_emitidos }}</p>
+            <p class="text-2xl sm:text-3xl font-bold text-zinc-900 font-mono mt-1 break-all sm:break-normal">${{ total_ingresos_emitidos }}</p>
             <p class="text-[11px] text-zinc-600 font-medium mt-1">{{ cantidad_ingresos_emitidos }} recibos vigentes</p>
         </div>
         <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-400 rounded-xl p-5 shadow-sm">
             <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider block">Egresos Registrados</span>
-            <p class="text-3xl font-bold text-zinc-900 font-mono mt-1">${{ total_egresos_registrados }}</p>
+            <p class="text-2xl sm:text-3xl font-bold text-zinc-900 font-mono mt-1 break-all sm:break-normal">${{ total_egresos_registrados }}</p>
             <p class="text-[11px] text-zinc-600 font-medium mt-1">{{ cantidad_egresos_registrados }} gastos registrados</p>
         </div>
         <div class="bg-white border border-zinc-200 border-l-4 border-l-zinc-300 rounded-xl p-5 shadow-sm">
             <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider block">Movimientos Anulados</span>
-            <p class="text-3xl font-bold text-zinc-900 font-mono mt-1">{{ cantidad_anulados }}</p>
+            <p class="text-2xl sm:text-3xl font-bold text-zinc-900 font-mono mt-1">{{ cantidad_anulados }}</p>
             <p class="text-[11px] text-zinc-500 mt-1">Excluidos por auditoría</p>
         </div>
     </div>
@@ -89,14 +89,15 @@
     <!-- Tablas de Últimos Movimientos -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <!-- Ingresos -->
-        <div>
-            <div class="flex items-center justify-between mb-3">
+        <div class="min-w-0">
+            <div class="flex items-center justify-between gap-2 mb-3">
                 <h3 class="text-lg font-semibold text-zinc-900">Últimos Ingresos Emitidos</h3>
                 {% if request.user.is_superuser or request.user.rol.nombre == 'ADMINISTRADOR' or request.user.rol.nombre == 'TESORERO' %}
-                <a href="{% url 'emitir_recibo' %}" class="text-xs font-medium text-zinc-700 hover:text-zinc-900">+ Emitir</a>
+                <a href="{% url 'emitir_recibo' %}" class="shrink-0 text-xs font-medium text-zinc-700 hover:text-zinc-900">+ Emitir</a>
                 {% endif %}
             </div>
             <div class="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm">
+                <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="bg-zinc-50/80">
@@ -153,18 +154,20 @@
                         {% endfor %}
                     </tbody>
                 </table>
+                </div>
             </div>
         </div>
 
         <!-- Egresos -->
-        <div>
-            <div class="flex items-center justify-between mb-3">
+        <div class="min-w-0">
+            <div class="flex items-center justify-between gap-2 mb-3">
                 <h3 class="text-lg font-semibold text-zinc-900">Últimos Egresos Registrados</h3>
                 {% if request.user.is_superuser or request.user.rol.nombre == 'ADMINISTRADOR' or request.user.rol.nombre == 'TESORERO' %}
-                <a href="{% url 'registrar_egreso' %}" class="text-xs font-medium text-zinc-700 hover:text-zinc-900">+ Registrar</a>
+                <a href="{% url 'registrar_egreso' %}" class="shrink-0 text-xs font-medium text-zinc-700 hover:text-zinc-900">+ Registrar</a>
                 {% endif %}
             </div>
             <div class="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm">
+                <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="bg-zinc-50/80">
@@ -215,6 +218,7 @@
                         {% endfor %}
                     </tbody>
                 </table>
+                </div>
             </div>
         </div>
     </div>

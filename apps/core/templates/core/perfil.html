@@ -9,11 +9,11 @@
         <p class="text-sm text-zinc-500 mt-1">Administra tus datos personales y actualiza tu contraseña de acceso.</p>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-start">
         <!-- Tarjeta 1: Datos Personales -->
-        <div class="bg-white border border-zinc-200 rounded-xl p-6">
+        <div class="bg-white border border-zinc-200 rounded-xl p-4 sm:p-6">
             <div class="flex items-center gap-3 mb-6 pb-4 border-b border-zinc-100">
-                <div class="w-10 h-10 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-700">
+                <div class="w-10 h-10 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-700 shrink-0">
                     <i data-lucide="user" class="w-5 h-5"></i>
                 </div>
                 <div>
@@ -23,7 +23,7 @@
             </div>
 
             <!-- Información de Rol y Filial (Solo lectura) -->
-            <div class="grid grid-cols-2 gap-4 mb-5 p-3.5 bg-zinc-50 border border-zinc-200/80 rounded-lg">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-5 p-3.5 bg-zinc-50 border border-zinc-200/80 rounded-lg">
                 <div>
                     <span class="block text-xs font-medium text-zinc-500 uppercase tracking-wider">Rol asignado</span>
                     <span class="inline-block mt-1 text-xs font-semibold bg-zinc-800 text-white px-2.5 py-0.5 rounded-full">
@@ -91,7 +91,7 @@
         </div>
 
         <!-- Tarjeta 2: Cambiar Contraseña -->
-        <div class="bg-white border border-zinc-200 rounded-xl p-6">
+        <div class="bg-white border border-zinc-200 rounded-xl p-4 sm:p-6">
             <div class="flex items-center gap-3 mb-6 pb-4 border-b border-zinc-100">
                 <div class="w-10 h-10 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-700">
                     <i data-lucide="key-round" class="w-5 h-5"></i>

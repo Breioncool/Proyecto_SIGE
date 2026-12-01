@@ -5,10 +5,10 @@
 {% block content %}
 <div class="w-full print:hidden">
     <!-- Banner Superior -->
-    <div class="-mx-8 -mt-8 mb-8 px-8 py-6 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm">
+    <div class="-mx-4 -mt-4 mb-6 px-4 py-5 sm:-mx-6 sm:-mt-6 sm:px-6 sm:py-6 lg:-mx-8 lg:-mt-8 lg:mb-8 lg:px-8 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-                <div class="flex items-center gap-2.5 mb-1.5">
+                <div class="flex flex-wrap items-center gap-2.5 mb-1.5">
                     <a href="{% url 'lista_eventos' %}" class="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition-colors bg-zinc-800 border border-zinc-700 px-2.5 py-1 rounded">
                         <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
                         Eventos
@@ -17,7 +17,7 @@
                         Consulta Histórica
                     </span>
                 </div>
-                <h2 class="text-2xl font-semibold tracking-tight text-white">Historial de Asistencia</h2>
+                <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-white">Historial de Asistencia</h2>
                 <p class="text-sm text-zinc-400 mt-1">Seguimiento general e individual por miembro, visitante, evento, filial y rango de fechas.</p>
             </div>
             <div>
@@ -57,30 +57,30 @@
     <div class="bg-white border border-zinc-200 rounded-xl p-4 mb-6 shadow-sm">
         <form method="GET" class="flex flex-wrap items-center gap-3">
             <input type="text" name="q" value="{{ query_miembro }}" placeholder="DNI, apellido o nombre..."
-                   class="flex-1 min-w-[180px] py-2 px-3 text-sm border border-zinc-200 rounded-lg focus:ring-1 focus:ring-zinc-900 outline-none">
+                   class="w-full sm:flex-1 sm:min-w-[180px] py-2 px-3 text-sm border border-zinc-200 rounded-lg focus:ring-1 focus:ring-zinc-900 outline-none">
 
-            <select name="filial" class="py-2 px-3 text-sm border border-zinc-200 rounded-lg bg-white text-zinc-700 outline-none">
+            <select name="filial" class="w-full sm:w-auto py-2 px-3 text-sm border border-zinc-200 rounded-lg bg-white text-zinc-700 outline-none">
                 <option value="">Todas las Filiales</option>
                 {% for f in filiales %}
                     <option value="{{ f.id }}" {% if filial_id == f.id|stringformat:"s" %}selected{% endif %}>{{ f.nombre }}</option>
                 {% endfor %}
             </select>
 
-            <select name="evento" class="py-2 px-3 text-sm border border-zinc-200 rounded-lg bg-white text-zinc-700 outline-none max-w-[200px]">
+            <select name="evento" class="w-full sm:w-auto py-2 px-3 text-sm border border-zinc-200 rounded-lg bg-white text-zinc-700 outline-none sm:max-w-[200px]">
                 <option value="">Todos los Eventos</option>
                 {% for ev in eventos_select %}
                     <option value="{{ ev.id }}" {% if evento_id == ev.id|stringformat:"s" %}selected{% endif %}>{{ ev.nombre }} ({{ ev.fecha_inicio|date:"d/m/Y" }})</option>
                 {% endfor %}
             </select>
 
-            <select name="categoria" class="py-2 px-3 text-sm border border-zinc-200 rounded-lg bg-white text-zinc-700 outline-none">
+            <select name="categoria" class="w-full sm:w-auto py-2 px-3 text-sm border border-zinc-200 rounded-lg bg-white text-zinc-700 outline-none">
                 <option value="">Todas las Categorías</option>
                 <option value="MIEMBRO_LOCAL" {% if categoria_filtro == 'MIEMBRO_LOCAL' %}selected{% endif %}>Miembros de la filial</option>
                 <option value="OTRA_FILIAL" {% if categoria_filtro == 'OTRA_FILIAL' %}selected{% endif %}>Miembros de otras filiales</option>
                 <option value="VISITANTE" {% if categoria_filtro == 'VISITANTE' %}selected{% endif %}>Visitantes</option>
             </select>
 
-            <select name="estado" class="py-2 px-3 text-sm border border-zinc-200 rounded-lg bg-white text-zinc-700 outline-none">
+            <select name="estado" class="w-full sm:w-auto py-2 px-3 text-sm border border-zinc-200 rounded-lg bg-white text-zinc-700 outline-none">
                 <option value="">Todos los Estados</option>
                 <option value="PRESENTE" {% if estado_filtro == 'PRESENTE' %}selected{% endif %}>Presente</option>
                 <option value="TARDE" {% if estado_filtro == 'TARDE' %}selected{% endif %}>Tarde</option>
@@ -88,13 +88,13 @@
                 <option value="AUSENTE" {% if estado_filtro == 'AUSENTE' %}selected{% endif %}>Ausente</option>
             </select>
 
-            <input type="date" name="desde" value="{{ desde_str }}" class="py-2 px-2.5 text-sm border border-zinc-200 rounded-lg outline-none">
-            <input type="date" name="hasta" value="{{ hasta_str }}" class="py-2 px-2.5 text-sm border border-zinc-200 rounded-lg outline-none">
+            <input type="date" name="desde" value="{{ desde_str }}" class="w-full sm:w-auto py-2 px-2.5 text-sm border border-zinc-200 rounded-lg outline-none">
+            <input type="date" name="hasta" value="{{ hasta_str }}" class="w-full sm:w-auto py-2 px-2.5 text-sm border border-zinc-200 rounded-lg outline-none">
 
-            <button type="submit" class="bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg text-sm px-4 py-2 font-medium transition-colors">
+            <button type="submit" class="w-full sm:w-auto bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg text-sm px-4 py-2 font-medium transition-colors">
                 Filtrar
             </button>
-            <a href="{% url 'historial_asistencia' %}" class="text-xs text-zinc-500 hover:text-zinc-900 px-2 py-2">Limpiar</a>
+            <a href="{% url 'historial_asistencia' %}" class="w-full sm:w-auto text-center text-xs text-zinc-500 hover:text-zinc-900 px-2 py-2">Limpiar</a>
         </form>
     </div>
 
@@ -104,6 +104,7 @@
             <h3 class="text-base font-semibold text-zinc-900">Historial Consolidado por Miembro Empadronado</h3>
             <p class="text-xs text-zinc-500">Haz clic en un miembro para abrir su ficha completa de asistencia.</p>
         </div>
+        <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-xs">
             <thead>
                 <tr class="bg-zinc-50/70">
@@ -140,6 +141,7 @@
                 {% endfor %}
             </tbody>
         </table>
+        </div>
     </div>
 
     <!-- Detalle Cronológico -->
@@ -147,6 +149,7 @@
         <div class="p-4 border-b border-zinc-200">
             <h3 class="text-base font-semibold text-zinc-900">Registros Individuales de Asistencia</h3>
         </div>
+        <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-xs">
             <thead>
                 <tr class="bg-zinc-50/70">
@@ -189,6 +192,7 @@
                 {% endfor %}
             </tbody>
         </table>
+        </div>
     </div>
 </div>
 {% endblock %}

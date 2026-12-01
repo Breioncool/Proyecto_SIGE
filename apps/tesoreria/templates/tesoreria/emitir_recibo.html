@@ -11,7 +11,7 @@
         </a>
     </div>
 
-    <div class="bg-white border border-zinc-200 rounded-xl p-6">
+    <div class="bg-white border border-zinc-200 rounded-xl p-4 sm:p-6">
         <h2 class="text-xl font-semibold text-zinc-900 mb-6">Emitir Recibo de Ingreso</h2>
         
         <form method="POST" class="space-y-5">
@@ -56,11 +56,11 @@
                 </div>
             </div>
 
-            <div class="pt-4 mt-6 border-t border-zinc-100 flex items-center justify-end gap-3">
-                <a href="{% url 'dashboard_tesoreria' %}" class="bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 rounded-lg text-sm px-3.5 py-2 transition-colors font-medium">
+            <div class="pt-4 mt-6 border-t border-zinc-100 flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2.5 sm:gap-3">
+                <a href="{% url 'dashboard_tesoreria' %}" class="w-full sm:w-auto text-center bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 rounded-lg text-sm px-3.5 py-2 transition-colors font-medium">
                     Cancelar
                 </a>
-                <button type="submit" class="bg-black text-white hover:bg-zinc-800 rounded-lg text-sm px-3.5 py-2 transition-colors font-medium">
+                <button type="submit" class="w-full sm:w-auto text-center bg-black text-white hover:bg-zinc-800 rounded-lg text-sm px-3.5 py-2 transition-colors font-medium">
                     Emitir Recibo
                 </button>
             </div>

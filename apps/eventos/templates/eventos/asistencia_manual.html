@@ -5,10 +5,10 @@
 {% block content %}
 <div class="w-full print:hidden">
     <!-- Banner Superior -->
-    <div class="-mx-8 -mt-8 mb-8 px-8 py-6 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm">
+    <div class="-mx-4 -mt-4 mb-6 px-4 py-5 sm:-mx-6 sm:-mt-6 sm:px-6 sm:py-6 lg:-mx-8 lg:-mt-8 lg:mb-8 lg:px-8 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-2.5 mb-1.5">
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2.5 mb-1.5">
                     <a href="{% url 'detalle_evento' id=evento.id %}" class="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition-colors bg-zinc-800 border border-zinc-700 px-2.5 py-1 rounded">
                         <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
                         Volver al Evento
@@ -17,8 +17,8 @@
                         Filial organizadora: {{ evento.filial.nombre }}
                     </span>
                 </div>
-                <h2 class="text-2xl font-semibold tracking-tight text-white">Registro Manual de Asistencia</h2>
-                <p class="text-sm text-zinc-400 mt-1">{{ evento.nombre }} · {{ evento.fecha_inicio|date:"d/m/Y H:i" }} hs</p>
+                <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-white">Registro Manual de Asistencia</h2>
+                <p class="text-sm text-zinc-400 mt-1 break-words">{{ evento.nombre }} · {{ evento.fecha_inicio|date:"d/m/Y H:i" }} hs</p>
             </div>
             <div class="flex items-center gap-2.5">
                 <a href="{% url 'asistencia_qr' id=evento.id %}" class="bg-zinc-800 border border-zinc-700 text-zinc-100 hover:bg-zinc-700 rounded-lg text-xs font-semibold px-3.5 py-2.5 transition-colors flex items-center gap-2">
@@ -208,11 +208,11 @@
                     <h3 class="text-base font-semibold text-zinc-900">1. Miembros de la filial ({{ evento.filial.nombre }})</h3>
                     <p class="text-xs text-zinc-500">Padrón activo de la filial organizadora del evento.</p>
                 </div>
-                <div class="flex flex-wrap items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                     <input type="text"
                            id="filtro-tabla-local"
                            placeholder="Filtrar lista local..."
-                           class="border border-zinc-200 rounded-lg px-3 py-1.5 text-xs bg-white outline-none focus:ring-1 focus:ring-zinc-900">
+                           class="w-full sm:w-auto border border-zinc-200 rounded-lg px-3 py-1.5 text-xs bg-white outline-none focus:ring-1 focus:ring-zinc-900">
                     <button type="button" onclick="marcarTodos('PRESENTE')" class="text-xs bg-white border border-zinc-200 hover:bg-zinc-100 text-zinc-800 px-3 py-1.5 rounded-lg font-medium transition-colors">
                         Marcar todos Presente
                     </button>
@@ -264,12 +264,12 @@
                                     {% endfor %}
                                 </div>
                             </td>
-                            <td class="py-3 px-6">
+                            <td class="py-3 px-6 min-w-[160px]">
                                 <input type="text"
                                        name="observacion_{{ fila.miembro.id }}"
                                        value="{{ fila.observacion_actual }}"
                                        placeholder="Ej: Justificó por trabajo"
-                                       class="w-full border border-zinc-200 rounded-lg px-2.5 py-1.5 text-xs focus:ring-1 focus:ring-zinc-900 outline-none">
+                                       class="w-full min-w-[130px] border border-zinc-200 rounded-lg px-2.5 py-1.5 text-xs focus:ring-1 focus:ring-zinc-900 outline-none">
                             </td>
                         </tr>
                         {% empty %}
@@ -401,12 +401,12 @@
             </div>
         </div>
 
-        <div class="flex flex-wrap justify-end gap-3">
-            <button type="submit" name="accion" value="finalizar_asistencia" class="bg-amber-600 text-white hover:bg-amber-700 rounded-lg text-sm font-semibold px-5 py-2.5 transition-colors flex items-center gap-2 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:flex-wrap justify-end gap-2.5 sm:gap-3">
+            <button type="submit" name="accion" value="finalizar_asistencia" class="w-full sm:w-auto justify-center bg-amber-600 text-white hover:bg-amber-700 rounded-lg text-sm font-semibold px-5 py-2.5 transition-colors flex items-center gap-2 shadow-sm">
                 <i data-lucide="check-square" class="w-4 h-4"></i>
                 Finalizar asistencia
             </button>
-            <button type="submit" name="accion" value="guardar_planilla" class="bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg text-sm font-semibold px-6 py-2.5 transition-colors flex items-center gap-2 shadow-sm">
+            <button type="submit" name="accion" value="guardar_planilla" class="w-full sm:w-auto justify-center bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg text-sm font-semibold px-6 py-2.5 transition-colors flex items-center gap-2 shadow-sm">
                 <i data-lucide="save" class="w-4 h-4"></i>
                 Guardar Planilla Completa
             </button>

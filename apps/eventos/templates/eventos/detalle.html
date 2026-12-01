@@ -5,9 +5,9 @@
 {% block content %}
 <div class="w-full">
     <!-- Encabezado Superior -->
-    <div class="-mx-8 -mt-8 mb-8 px-8 py-6 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm print:hidden">
+    <div class="-mx-4 -mt-4 mb-6 px-4 py-5 sm:-mx-6 sm:-mt-6 sm:px-6 sm:py-6 lg:-mx-8 lg:-mt-8 lg:mb-8 lg:px-8 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm print:hidden">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div>
+            <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2.5 mb-2">
                     <a href="{% url 'lista_eventos' %}"
                         class="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition-colors bg-zinc-800 border border-zinc-700 px-2.5 py-1 rounded">
@@ -19,11 +19,11 @@
                         {{ evento.get_estado_display }}
                     </span>
                     <span class="text-xs text-zinc-400 flex items-center gap-1">
-                        <i data-lucide="building-2" class="w-3.5 h-3.5"></i>
+                        <i data-lucide="building-2" class="w-3.5 h-3.5 shrink-0"></i>
                         {{ evento.filial.nombre }}
                     </span>
                 </div>
-                <h2 class="text-2xl font-semibold tracking-tight text-white">{{ evento.nombre }}</h2>
+                <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-white break-words">{{ evento.nombre }}</h2>
                 <p class="text-sm text-zinc-400 mt-1">
                     Inicio: {{ evento.fecha_inicio|date:"d/m/Y H:i" }} hs
                     {% if evento.fecha_fin %} · Fin: {{ evento.fecha_fin|date:"d/m/Y H:i" }} hs{% endif %}
@@ -159,9 +159,9 @@
                     acreditados.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2 print:hidden">
-                <form method="GET" class="flex flex-wrap items-center gap-2">
+                <form method="GET" class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                     <select name="categoria" onchange="this.form.submit()"
-                        class="py-1.5 px-3 text-xs border border-zinc-200 rounded-lg bg-white text-zinc-700 outline-none">
+                        class="w-full sm:w-auto py-1.5 px-3 text-xs border border-zinc-200 rounded-lg bg-white text-zinc-700 outline-none">
                         <option value="">Todas las Categorías</option>
                         <option value="MIEMBRO_LOCAL" {% if categoria_filtro == 'MIEMBRO_LOCAL' %}selected{% endif %}>
                             Miembros de la filial</option>
@@ -171,7 +171,7 @@
                             no registrados</option>
                     </select>
                     <select name="estado_asistencia" onchange="this.form.submit()"
-                        class="py-1.5 px-3 text-xs border border-zinc-200 rounded-lg bg-white text-zinc-700 outline-none">
+                        class="w-full sm:w-auto py-1.5 px-3 text-xs border border-zinc-200 rounded-lg bg-white text-zinc-700 outline-none">
                         <option value="">Todos los Estados</option>
                         <option value="PENDIENTE" {% if estado_asistencia == 'PENDIENTE' %}selected{% endif %}>Pendiente
                         </option>
@@ -185,13 +185,14 @@
                     </select>
                 </form>
                 <a href="{% url 'reportes_eventos' %}?tipo=detalle_evento&evento={{ evento.id }}"
-                    class="bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg text-xs font-semibold px-3 py-1.5 transition-colors flex items-center gap-1.5">
+                    class="w-full sm:w-auto justify-center bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg text-xs font-semibold px-3 py-1.5 transition-colors flex items-center gap-1.5">
                     <i data-lucide="printer" class="w-3.5 h-3.5"></i>
                     Versión Imprimible
                 </a>
             </div>
         </div>
 
+        <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
             <thead>
                 <tr class="bg-zinc-50/70">
@@ -280,6 +281,7 @@
                 {% endfor %}
             </tbody>
         </table>
+        </div>
     </div>
 </div>
 {% endblock %}

@@ -5,10 +5,10 @@
 {% block content %}
 <div class="w-full print:hidden">
     <!-- Banner Principal -->
-    <div class="-mx-8 -mt-8 mb-8 px-8 py-6 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm">
+    <div class="-mx-4 -mt-4 mb-6 px-4 py-5 sm:-mx-6 sm:-mt-6 sm:px-6 sm:py-6 lg:-mx-8 lg:-mt-8 lg:mb-8 lg:px-8 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-                <div class="flex items-center gap-2.5 mb-1.5">
+                <div class="flex flex-wrap items-center gap-2.5 mb-1.5">
                     <span class="text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">
                         Agenda Institucional
                     </span>
@@ -16,7 +16,7 @@
                         {{ total_eventos }} eventos registrados
                     </span>
                 </div>
-                <h2 class="text-2xl font-semibold tracking-tight text-white">Eventos y Control de Asistencia</h2>
+                <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-white">Eventos y Control de Asistencia</h2>
                 <p class="text-sm text-zinc-400 mt-1">Programación de actividades por filial, acreditación manual o por QR, estadísticas y recordatorios por correo.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2.5">
@@ -79,13 +79,13 @@
     <div class="bg-white border border-zinc-200 rounded-xl p-4 mb-6 shadow-sm">
         <form method="GET" class="flex flex-wrap items-center gap-3">
             <input type="hidden" name="vista" value="{{ vista }}">
-            <div class="relative flex-1 min-w-[200px]">
+            <div class="relative w-full sm:flex-1 sm:min-w-[200px]">
                 <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"></i>
                 <input type="text" name="q" value="{{ query }}" placeholder="Buscar por nombre o descripción..."
                        class="w-full pl-9 pr-3 py-2 text-sm border border-zinc-200 rounded-lg focus:ring-1 focus:ring-zinc-900 outline-none">
             </div>
 
-            <div class="min-w-[170px]">
+            <div class="w-full sm:w-auto sm:min-w-[170px]">
                 <select name="filial" class="w-full py-2 px-3 text-sm border border-zinc-200 rounded-lg bg-white text-zinc-700 outline-none">
                     <option value="">Todas las Filiales</option>
                     {% for f in filiales %}
@@ -94,7 +94,7 @@
                 </select>
             </div>
 
-            <div class="min-w-[150px]">
+            <div class="w-full sm:w-auto sm:min-w-[150px]">
                 <select name="estado" class="w-full py-2 px-3 text-sm border border-zinc-200 rounded-lg bg-white text-zinc-700 outline-none">
                     <option value="">Todos los Estados</option>
                     <option value="PROGRAMADO" {% if estado_filtro == 'PROGRAMADO' %}selected{% endif %}>Programado</option>
@@ -103,21 +103,21 @@
                 </select>
             </div>
 
-            <div class="flex items-center gap-1.5">
-                <span class="text-xs text-zinc-500">Desde:</span>
-                <input type="date" name="desde" value="{{ desde_str }}" class="py-2 px-2.5 text-sm border border-zinc-200 rounded-lg outline-none">
+            <div class="flex items-center gap-1.5 w-full sm:w-auto">
+                <span class="text-xs text-zinc-500 shrink-0">Desde:</span>
+                <input type="date" name="desde" value="{{ desde_str }}" class="flex-1 sm:flex-initial py-2 px-2.5 text-sm border border-zinc-200 rounded-lg outline-none">
             </div>
 
-            <div class="flex items-center gap-1.5">
-                <span class="text-xs text-zinc-500">Hasta:</span>
-                <input type="date" name="hasta" value="{{ hasta_str }}" class="py-2 px-2.5 text-sm border border-zinc-200 rounded-lg outline-none">
+            <div class="flex items-center gap-1.5 w-full sm:w-auto">
+                <span class="text-xs text-zinc-500 shrink-0">Hasta:</span>
+                <input type="date" name="hasta" value="{{ hasta_str }}" class="flex-1 sm:flex-initial py-2 px-2.5 text-sm border border-zinc-200 rounded-lg outline-none">
             </div>
 
-            <button type="submit" class="bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg text-sm px-4 py-2 font-medium transition-colors">
+            <button type="submit" class="w-full sm:w-auto bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg text-sm px-4 py-2 font-medium transition-colors">
                 Filtrar
             </button>
             {% if query or filial_id or estado_filtro or desde_str or hasta_str or vista != 'todos' %}
-            <a href="{% url 'lista_eventos' %}" class="text-xs text-zinc-500 hover:text-zinc-900 font-medium px-2 py-2">
+            <a href="{% url 'lista_eventos' %}" class="w-full sm:w-auto text-center text-xs text-zinc-500 hover:text-zinc-900 font-medium px-2 py-2">
                 Limpiar
             </a>
             {% endif %}
@@ -126,6 +126,7 @@
 
     <!-- Tabla de Eventos -->
     <div class="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm">
+        <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
             <thead>
                 <tr class="bg-zinc-50/70">
@@ -176,7 +177,7 @@
                             <span class="bg-zinc-100 text-zinc-500 border border-zinc-200 text-xs px-2.5 py-0.5 rounded-full font-medium">CANCELADO</span>
                         {% endif %}
                     </td>
-                    <td class="py-3.5 px-6 border-b border-zinc-100 text-right space-x-1.5">
+                    <td class="py-3.5 px-6 border-b border-zinc-100 text-right whitespace-nowrap space-x-1.5">
                         <a href="{% url 'detalle_evento' id=ev.id %}" class="inline-flex items-center gap-1 text-xs font-medium text-zinc-700 bg-white border border-zinc-200 hover:bg-zinc-50 px-2.5 py-1.5 rounded-lg transition-colors">
                             <i data-lucide="eye" class="w-3.5 h-3.5"></i>
                             Ver
@@ -202,6 +203,7 @@
                 {% endfor %}
             </tbody>
         </table>
+        </div>
     </div>
 </div>
 {% endblock %}

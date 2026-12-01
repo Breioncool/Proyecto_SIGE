@@ -5,10 +5,10 @@
 {% block content %}
 <div class="w-full print:hidden">
     <!-- Banner Principal a Todo el Ancho -->
-    <div class="-mx-8 -mt-8 mb-8 px-8 py-6 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm">
+    <div class="-mx-4 -mt-4 mb-6 px-4 py-5 sm:-mx-6 sm:-mt-6 sm:px-6 sm:py-6 lg:-mx-8 lg:-mt-8 lg:mb-8 lg:px-8 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-                <div class="flex items-center gap-2.5 mb-1.5">
+                <div class="flex flex-wrap items-center gap-2.5 mb-1.5">
                     <a href="{% url 'lista_miembros' %}" class="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition-colors bg-zinc-800 border border-zinc-700 px-2.5 py-1 rounded">
                         <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
                         Volver a Miembros
@@ -17,18 +17,18 @@
                         Control de Credenciales
                     </span>
                 </div>
-                <h2 class="text-2xl font-semibold tracking-tight text-white">Verificador de Credencial QR</h2>
+                <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-white">Verificador de Credencial QR</h2>
                 <p class="text-sm text-zinc-400 mt-1">Escanea una credencial con la cámara, sube la imagen del QR o consulta un código UUID en tiempo real.</p>
             </div>
         </div>
     </div>
 
     <!-- Estructura en 2 Columnas -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-start">
         <!-- Columna Izquierda: Métodos de Escaneo y Verificación -->
-        <div class="space-y-6">
+        <div class="space-y-6 min-w-0">
             <!-- 1. Escanear con Cámara en Vivo -->
-            <div class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm">
+            <div class="bg-white border border-zinc-200 rounded-xl p-4 sm:p-6 shadow-sm">
                 <div class="flex items-center gap-3 mb-4 pb-3 border-b border-zinc-100">
                     <div class="w-9 h-9 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-800">
                         <i data-lucide="camera" class="w-4 h-4"></i>
@@ -54,7 +54,7 @@
             </div>
 
             <!-- 2. Subir Imagen de Credencial / QR -->
-            <div class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm">
+            <div class="bg-white border border-zinc-200 rounded-xl p-4 sm:p-6 shadow-sm">
                 <div class="flex items-center gap-3 mb-4 pb-3 border-b border-zinc-100">
                     <div class="w-9 h-9 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-800">
                         <i data-lucide="image-up" class="w-4 h-4"></i>
@@ -79,7 +79,7 @@
             </div>
 
             <!-- 3. Verificación por Código UUID -->
-            <div class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm">
+            <div class="bg-white border border-zinc-200 rounded-xl p-4 sm:p-6 shadow-sm">
                 <div class="flex items-center gap-3 mb-4 pb-3 border-b border-zinc-100">
                     <div class="w-9 h-9 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-800">
                         <i data-lucide="key-square" class="w-4 h-4"></i>
@@ -129,10 +129,10 @@
                     {% endif %}
 
                     <!-- Ficha con Datos Verificados -->
-                    <div class="p-6 space-y-5">
+                    <div class="p-4 sm:p-6 space-y-5">
                         <div class="border-b border-zinc-100 pb-4">
                             <span class="text-xs font-medium text-zinc-500 uppercase tracking-wider">Miembro Identificado</span>
-                            <h4 class="text-xl font-bold text-zinc-900 mt-0.5">{{ miembro_verificado.apellidos }}, {{ miembro_verificado.nombres }}</h4>
+                            <h4 class="text-xl font-bold text-zinc-900 mt-0.5 break-words">{{ miembro_verificado.apellidos }}, {{ miembro_verificado.nombres }}</h4>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
@@ -258,9 +258,10 @@
             btnStop.classList.remove('hidden');
 
             html5QrCode = new Html5Qrcode('reader');
+            const boxSize = Math.max(160, Math.min(240, Math.floor((readerEl.clientWidth || 260) - 32)));
             html5QrCode.start(
                 { facingMode: 'environment' },
-                { fps: 10, qrbox: { width: 240, height: 240 } },
+                { fps: 10, qrbox: { width: boxSize, height: boxSize } },
                 function (decodedText) {
                     const cleanUuid = decodedText.trim();
                     html5QrCode.stop().catch(() => {}).finally(() => {

@@ -5,10 +5,10 @@
 {% block content %}
 <div class="w-full print:hidden">
     <!-- Banner Principal a Todo el Ancho -->
-    <div class="-mx-8 -mt-8 mb-8 px-8 py-6 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm">
+    <div class="-mx-4 -mt-4 mb-6 px-4 py-5 sm:-mx-6 sm:-mt-6 sm:px-6 sm:py-6 lg:-mx-8 lg:-mt-8 lg:mb-8 lg:px-8 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-                <div class="flex items-center gap-2.5 mb-1.5">
+                <div class="flex flex-wrap items-center gap-2.5 mb-1.5">
                     <span class="text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">
                         Padrón General
                     </span>
@@ -16,7 +16,7 @@
                         {{ total_general }} registros en el sistema
                     </span>
                 </div>
-                <h2 class="text-2xl font-semibold tracking-tight text-white">Gestión de Miembros</h2>
+                <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-white">Gestión de Miembros</h2>
                 <p class="text-sm text-zinc-400 mt-1">Empadronamiento institucional, búsqueda por DNI o UUID, emisión de credenciales y estados.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2.5">
@@ -65,13 +65,13 @@
     <!-- Filtros de Búsqueda -->
     <div class="bg-white border border-zinc-200 rounded-xl p-4 mb-6 shadow-sm">
         <form method="GET" class="flex flex-wrap items-center gap-3">
-            <div class="relative flex-1 min-w-[220px]">
+            <div class="relative w-full sm:flex-1 sm:min-w-[220px]">
                 <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"></i>
                 <input type="text" name="q" value="{{ query }}" placeholder="Buscar por DNI, apellido, nombre o UUID..." 
                        class="w-full pl-9 pr-3 py-2 text-sm border border-zinc-200 rounded-lg focus:ring-1 focus:ring-zinc-900 focus:border-zinc-900 outline-none">
             </div>
 
-            <div class="min-w-[180px]">
+            <div class="w-full sm:w-auto sm:min-w-[180px]">
                 <select name="filial" class="w-full py-2 px-3 text-sm border border-zinc-200 rounded-lg focus:ring-1 focus:ring-zinc-900 focus:border-zinc-900 outline-none bg-white text-zinc-700">
                     <option value="">Todas las Filiales</option>
                     {% for f in filiales %}
@@ -82,7 +82,7 @@
                 </select>
             </div>
 
-            <div class="min-w-[140px]">
+            <div class="w-full sm:w-auto sm:min-w-[140px]">
                 <select name="estado" class="w-full py-2 px-3 text-sm border border-zinc-200 rounded-lg focus:ring-1 focus:ring-zinc-900 focus:border-zinc-900 outline-none bg-white text-zinc-700">
                     <option value="">Todos los Estados</option>
                     <option value="ACTIVO" {% if estado_filtro == 'ACTIVO' %}selected{% endif %}>Activo</option>
@@ -91,11 +91,11 @@
                 </select>
             </div>
 
-            <button type="submit" class="bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg text-sm px-4 py-2 font-medium transition-colors">
+            <button type="submit" class="w-full sm:w-auto bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg text-sm px-4 py-2 font-medium transition-colors">
                 Filtrar
             </button>
             {% if query or filial_id or estado_filtro %}
-            <a href="{% url 'lista_miembros' %}" class="text-xs text-zinc-500 hover:text-zinc-900 font-medium px-2 py-2">
+            <a href="{% url 'lista_miembros' %}" class="w-full sm:w-auto text-center text-xs text-zinc-500 hover:text-zinc-900 font-medium px-2 py-2">
                 Limpiar filtros
             </a>
             {% endif %}
@@ -104,6 +104,7 @@
 
     <!-- Tabla de Miembros en Monocromo -->
     <div class="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm">
+        <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
             <thead>
                 <tr class="bg-zinc-50/70">
@@ -140,7 +141,7 @@
                             <span class="bg-zinc-100 text-zinc-500 border border-zinc-200 text-xs px-2.5 py-0.5 rounded-full font-medium">FALLECIDO</span>
                         {% endif %}
                     </td>
-                    <td class="py-3.5 px-6 border-b border-zinc-100 text-right space-x-2">
+                    <td class="py-3.5 px-6 border-b border-zinc-100 text-right whitespace-nowrap space-x-1.5">
                         <a href="{% url 'credencial_miembro' uuid=miembro.uuid %}" class="inline-flex items-center gap-1 text-xs font-medium text-zinc-700 bg-white border border-zinc-200 hover:bg-zinc-50 px-2.5 py-1.5 rounded-lg transition-colors" title="Ver credencial QR">
                             <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
                             Credencial
@@ -162,6 +163,7 @@
                 {% endfor %}
             </tbody>
         </table>
+        </div>
     </div>
 </div>
 {% endblock %}

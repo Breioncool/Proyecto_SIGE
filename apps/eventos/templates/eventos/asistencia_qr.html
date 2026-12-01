@@ -5,10 +5,10 @@
 {% block content %}
 <div class="w-full print:hidden">
     <!-- Banner Superior -->
-    <div class="-mx-8 -mt-8 mb-8 px-8 py-6 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm">
+    <div class="-mx-4 -mt-4 mb-6 px-4 py-5 sm:-mx-6 sm:-mt-6 sm:px-6 sm:py-6 lg:-mx-8 lg:-mt-8 lg:mb-8 lg:px-8 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-2.5 mb-1.5">
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2.5 mb-1.5">
                     <a href="{% url 'detalle_evento' id=evento.id %}" class="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition-colors bg-zinc-800 border border-zinc-700 px-2.5 py-1 rounded">
                         <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
                         Volver al Evento
@@ -17,7 +17,7 @@
                         {{ evento.filial.nombre }}
                     </span>
                 </div>
-                <h2 class="text-2xl font-semibold tracking-tight text-white">Registro de Asistencia mediante QR</h2>
+                <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-white">Registro de Asistencia mediante QR</h2>
                 <p class="text-sm text-zinc-400 mt-1">
                     {{ evento.nombre }} · Presentes: {{ resumen.presentes }} ({{ resumen.porcentaje_asistencia }}%)
                     · Otras filiales: {{ resumen.otras_filiales_count }}
@@ -32,11 +32,11 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-start">
         <!-- Columna Izquierda: Modalidades Autorizadas de Lectura QR -->
-        <div class="space-y-6">
+        <div class="space-y-6 min-w-0">
             <!-- 1. Cámara en Vivo -->
-            <div class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm">
+            <div class="bg-white border border-zinc-200 rounded-xl p-4 sm:p-6 shadow-sm">
                 <div class="flex items-center gap-3 mb-4 pb-3 border-b border-zinc-100">
                     <div class="w-9 h-9 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-800">
                         <i data-lucide="camera" class="w-4 h-4"></i>
@@ -62,7 +62,7 @@
             </div>
 
             <!-- 2. Subir Imagen del Código QR (alternativa sin cámara) -->
-            <div class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm">
+            <div class="bg-white border border-zinc-200 rounded-xl p-4 sm:p-6 shadow-sm">
                 <div class="flex items-center gap-3 mb-4 pb-3 border-b border-zinc-100">
                     <div class="w-9 h-9 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-800">
                         <i data-lucide="image-up" class="w-4 h-4"></i>
@@ -85,7 +85,7 @@
             </div>
 
             <!-- 3. Lector Óptico USB / Código UUID -->
-            <div class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm">
+            <div class="bg-white border border-zinc-200 rounded-xl p-4 sm:p-6 shadow-sm">
                 <div class="flex items-center gap-3 mb-4 pb-3 border-b border-zinc-100">
                     <div class="w-9 h-9 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-800">
                         <i data-lucide="key-square" class="w-4 h-4"></i>
@@ -139,7 +139,7 @@
                                 </span>
                             {% endif %}
                         </div>
-                        <div class="grid grid-cols-2 gap-3 text-sm">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                             <div class="p-3 bg-zinc-50 border border-zinc-200 rounded-lg">
                                 <span class="block text-[11px] font-semibold text-zinc-500 uppercase">DNI</span>
                                 <span class="font-mono font-semibold text-zinc-900">{{ resultado_qr.miembro.dni }}</span>
@@ -196,10 +196,11 @@
 
             <!-- Últimos acreditados por QR -->
             <div class="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm">
-                <div class="p-4 border-b border-zinc-200 flex items-center justify-between">
+                <div class="p-4 border-b border-zinc-200 flex flex-wrap items-center justify-between gap-2">
                     <h4 class="text-sm font-semibold text-zinc-900">Últimas acreditaciones por QR en este evento</h4>
                     <span class="text-xs text-zinc-500 font-mono">Total presentes: {{ resumen.presentes }}</span>
                 </div>
+                <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs">
                     <tbody class="divide-y divide-zinc-100">
                         {% for item in ultimos_registros_qr %}
@@ -222,6 +223,7 @@
                         {% endfor %}
                     </tbody>
                 </table>
+                </div>
             </div>
         </div>
     </div>
@@ -271,9 +273,10 @@
             btnStop.classList.remove('hidden');
 
             html5QrCode = new Html5Qrcode('reader');
+            const boxSize = Math.max(160, Math.min(240, Math.floor((readerEl.clientWidth || 260) - 32)));
             html5QrCode.start(
                 { facingMode: 'environment' },
-                { fps: 10, qrbox: { width: 240, height: 240 } },
+                { fps: 10, qrbox: { width: boxSize, height: boxSize } },
                 function (decodedText) {
                     if (enviando) return;
                     enviando = true;

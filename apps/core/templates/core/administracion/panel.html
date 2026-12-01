@@ -5,13 +5,13 @@
 {% block content %}
 <div class="w-full print:hidden">
     <!-- Banner Superior a Todo el Ancho -->
-    <div class="-mx-8 -mt-8 mb-8 px-8 py-6 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm">
+    <div class="-mx-4 -mt-4 mb-6 px-4 py-5 sm:-mx-6 sm:-mt-6 sm:px-6 sm:py-6 lg:-mx-8 lg:-mt-8 lg:mb-8 lg:px-8 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-                <h2 class="text-2xl font-semibold text-white">Administración del Sistema</h2>
+                <h2 class="text-xl sm:text-2xl font-semibold text-white">Administración del Sistema</h2>
                 <p class="text-sm text-zinc-400 mt-1">Gestión centralizada de filiales (anexos), cuentas de usuario y roles institucionales.</p>
             </div>
-            <div class="flex items-center gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
                 <a href="{% url 'crear_filial' %}" class="bg-zinc-800 border border-zinc-700 text-zinc-100 hover:bg-zinc-700 rounded-lg text-xs px-3.5 py-2.5 font-semibold transition-colors flex items-center gap-2">
                     <i data-lucide="building-2" class="w-4 h-4"></i>
                     Nueva Filial
@@ -69,6 +69,7 @@
             </div>
         </div>
         <div class="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm">
+            <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-zinc-50/70">
@@ -122,6 +123,7 @@
                     {% endfor %}
                 </tbody>
             </table>
+            </div>
         </div>
     </div>
 
@@ -134,6 +136,7 @@
             </div>
         </div>
         <div class="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm">
+            <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-zinc-50/70">
@@ -180,6 +183,7 @@
                     {% endfor %}
                 </tbody>
             </table>
+            </div>
         </div>
     </div>
 </div>

@@ -5,10 +5,10 @@
 {% block content %}
 <div class="w-full">
     <!-- Barra de Control (Oculta al imprimir) -->
-    <div class="-mx-8 -mt-8 mb-8 px-8 py-4 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm print:hidden">
+    <div class="-mx-4 -mt-4 mb-6 px-4 py-4 sm:-mx-6 sm:-mt-6 sm:px-6 lg:-mx-8 lg:-mt-8 lg:mb-8 lg:px-8 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm print:hidden">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="flex items-center gap-3">
-                <a href="{% url 'lista_eventos' %}" class="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition-colors bg-zinc-800 border border-zinc-700 px-3 py-1.5 rounded-lg">
+                <a href="{% url 'lista_eventos' %}" class="shrink-0 inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition-colors bg-zinc-800 border border-zinc-700 px-3 py-1.5 rounded-lg">
                     <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
                     Volver
                 </a>
@@ -16,19 +16,19 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-3">
-                <form method="GET" class="flex flex-wrap items-center gap-2">
-                    <div class="flex items-center gap-1.5">
-                        <label class="text-xs text-zinc-400 font-medium">Tipo:</label>
-                        <select name="tipo" onchange="this.form.submit()" class="py-1 px-2.5 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
+                <form method="GET" class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                    <div class="flex items-center gap-1.5 w-full sm:w-auto">
+                        <label class="text-xs text-zinc-400 font-medium shrink-0">Tipo:</label>
+                        <select name="tipo" onchange="this.form.submit()" class="flex-1 sm:flex-initial py-1.5 sm:py-1 px-2.5 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
                             <option value="eventos" {% if tipo_reporte == 'eventos' %}selected{% endif %}>Resumen por Eventos</option>
                             <option value="detalle_evento" {% if tipo_reporte == 'detalle_evento' %}selected{% endif %}>Nómina de un Evento</option>
                             <option value="por_miembro" {% if tipo_reporte == 'por_miembro' %}selected{% endif %}>Consolidado por Miembro</option>
                         </select>
                     </div>
 
-                    <div class="flex items-center gap-1.5">
-                        <label class="text-xs text-zinc-400 font-medium">Filial:</label>
-                        <select name="filial" class="py-1 px-2.5 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
+                    <div class="flex items-center gap-1.5 w-full sm:w-auto">
+                        <label class="text-xs text-zinc-400 font-medium shrink-0">Filial:</label>
+                        <select name="filial" class="flex-1 sm:flex-initial py-1.5 sm:py-1 px-2.5 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
                             <option value="">Todas las Filiales</option>
                             {% for f in filiales %}
                                 <option value="{{ f.id }}" {% if filial_id == f.id|stringformat:"s" %}selected{% endif %}>{{ f.nombre }}</option>
@@ -36,9 +36,9 @@
                         </select>
                     </div>
 
-                    <div class="flex items-center gap-1.5">
-                        <label class="text-xs text-zinc-400 font-medium">Evento:</label>
-                        <select name="evento" class="py-1 px-2.5 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none max-w-[200px]">
+                    <div class="flex items-center gap-1.5 w-full sm:w-auto">
+                        <label class="text-xs text-zinc-400 font-medium shrink-0">Evento:</label>
+                        <select name="evento" class="flex-1 sm:flex-initial py-1.5 sm:py-1 px-2.5 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none sm:max-w-[200px]">
                             <option value="">Todos los Eventos</option>
                             {% for ev in eventos_select %}
                                 <option value="{{ ev.id }}" {% if evento_id == ev.id|stringformat:"s" %}selected{% endif %}>{{ ev.nombre }}</option>
@@ -46,23 +46,23 @@
                         </select>
                     </div>
 
-                    <div class="flex items-center gap-1.5">
-                        <label class="text-xs text-zinc-400 font-medium">Desde:</label>
-                        <input type="date" name="desde" value="{{ desde_str }}" class="py-1 px-2 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
+                    <div class="flex items-center gap-1.5 w-full sm:w-auto">
+                        <label class="text-xs text-zinc-400 font-medium shrink-0">Desde:</label>
+                        <input type="date" name="desde" value="{{ desde_str }}" class="flex-1 sm:flex-initial py-1.5 sm:py-1 px-2 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
                     </div>
 
-                    <div class="flex items-center gap-1.5">
-                        <label class="text-xs text-zinc-400 font-medium">Hasta:</label>
-                        <input type="date" name="hasta" value="{{ hasta_str }}" class="py-1 px-2 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
+                    <div class="flex items-center gap-1.5 w-full sm:w-auto">
+                        <label class="text-xs text-zinc-400 font-medium shrink-0">Hasta:</label>
+                        <input type="date" name="hasta" value="{{ hasta_str }}" class="flex-1 sm:flex-initial py-1.5 sm:py-1 px-2 text-xs border border-zinc-700 rounded-lg bg-zinc-800 text-zinc-200 outline-none">
                     </div>
 
-                    <button type="submit" class="bg-zinc-800 border border-zinc-700 hover:bg-zinc-700 text-zinc-200 rounded-lg text-xs px-3 py-1.5 font-medium transition-colors">
+                    <button type="submit" class="w-full sm:w-auto bg-zinc-800 border border-zinc-700 hover:bg-zinc-700 text-zinc-200 rounded-lg text-xs px-3 py-1.5 font-medium transition-colors">
                         Generar
                     </button>
                     <a href="{% url 'reportes_eventos' %}" class="text-xs text-zinc-400 hover:text-white px-1">Limpiar</a>
                 </form>
 
-                <button onclick="window.print()" class="bg-white text-zinc-900 hover:bg-zinc-200 rounded-lg text-xs font-semibold px-4 py-2 transition-colors flex items-center gap-2 shadow-sm">
+                <button onclick="window.print()" class="w-full sm:w-auto justify-center bg-white text-zinc-900 hover:bg-zinc-200 rounded-lg text-xs font-semibold px-4 py-2 transition-colors flex items-center gap-2 shadow-sm">
                     <i data-lucide="printer" class="w-4 h-4"></i>
                     Imprimir Informe Oficial
                 </button>
@@ -71,7 +71,7 @@
     </div>
 
     <!-- Documento Imprimible -->
-    <div class="max-w-4xl mx-auto bg-white border border-zinc-200 rounded-xl p-8 sm:p-10 shadow-sm print:shadow-none print:border-none print:p-0 print:max-w-none">
+    <div class="max-w-4xl mx-auto bg-white border border-zinc-200 rounded-xl p-5 sm:p-10 shadow-sm print:shadow-none print:border-none print:p-0 print:max-w-none">
         <div class="border-b-2 border-zinc-900 pb-5 mb-6">
             <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                 <div>
@@ -115,7 +115,7 @@
         </div>
 
         {% if tipo_reporte == 'detalle_evento' and evento_seleccionado %}
-            <div class="border border-zinc-200 rounded-lg overflow-hidden mb-8">
+            <div class="border border-zinc-200 rounded-lg overflow-hidden overflow-x-auto mb-8">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
                         <tr class="bg-zinc-100 border-b border-zinc-200">
@@ -156,7 +156,7 @@
                 </table>
             </div>
         {% elif tipo_reporte == 'por_miembro' %}
-            <div class="border border-zinc-200 rounded-lg overflow-hidden mb-8">
+            <div class="border border-zinc-200 rounded-lg overflow-hidden overflow-x-auto mb-8">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
                         <tr class="bg-zinc-100 border-b border-zinc-200">
@@ -191,7 +191,7 @@
                 </table>
             </div>
         {% else %}
-            <div class="border border-zinc-200 rounded-lg overflow-hidden mb-8">
+            <div class="border border-zinc-200 rounded-lg overflow-hidden overflow-x-auto mb-8">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
                         <tr class="bg-zinc-100 border-b border-zinc-200">

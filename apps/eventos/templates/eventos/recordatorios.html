@@ -5,10 +5,10 @@
 {% block content %}
 <div class="w-full print:hidden">
     <!-- Banner Superior -->
-    <div class="-mx-8 -mt-8 mb-8 px-8 py-6 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm">
+    <div class="-mx-4 -mt-4 mb-6 px-4 py-5 sm:-mx-6 sm:-mt-6 sm:px-6 sm:py-6 lg:-mx-8 lg:-mt-8 lg:mb-8 lg:px-8 bg-zinc-900 text-white border-b border-zinc-800 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-2.5 mb-1.5">
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2.5 mb-1.5">
                     <a href="{% url 'detalle_evento' id=evento.id %}" class="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition-colors bg-zinc-800 border border-zinc-700 px-2.5 py-1 rounded">
                         <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
                         Volver al Evento
@@ -17,8 +17,8 @@
                         {{ evento.filial.nombre }}
                     </span>
                 </div>
-                <h2 class="text-2xl font-semibold tracking-tight text-white">Recordatorios por Correo Electrónico</h2>
-                <p class="text-sm text-zinc-400 mt-1">{{ evento.nombre }} · Inicio: {{ evento.fecha_inicio|date:"d/m/Y H:i" }} hs</p>
+                <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-white">Recordatorios por Correo Electrónico</h2>
+                <p class="text-sm text-zinc-400 mt-1 break-words">{{ evento.nombre }} · Inicio: {{ evento.fecha_inicio|date:"d/m/Y H:i" }} hs</p>
             </div>
         </div>
     </div>
@@ -46,10 +46,10 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-start">
         <!-- Columna Izquierda: Configurar Nuevo Recordatorio -->
         {% if puede_editar %}
-        <div class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm">
+        <div class="bg-white border border-zinc-200 rounded-xl p-4 sm:p-6 shadow-sm min-w-0">
             <h3 class="text-base font-semibold text-zinc-900 mb-1">Programar Recordatorio</h3>
             <p class="text-xs text-zinc-500 mb-5">Se permite un recordatorio por cada tipo para evitar envíos duplicados.</p>
 
@@ -105,13 +105,14 @@
         {% endif %}
 
         <!-- Columna Derecha: Recordatorios Configurados y Bitácora de Envíos -->
-        <div class="{% if puede_editar %}lg:col-span-2{% else %}lg:col-span-3{% endif %} space-y-6">
+        <div class="{% if puede_editar %}lg:col-span-2{% else %}lg:col-span-3{% endif %} space-y-6 min-w-0">
             <div class="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm">
                 <div class="p-4 border-b border-zinc-200">
                     <h3 class="text-base font-semibold text-zinc-900">Recordatorios Configurados del Evento</h3>
-                    <p class="text-xs text-zinc-500">También pueden procesarse automáticamente con el comando <code>python manage.py enviar_recordatorios</code>.</p>
+                    <p class="text-xs text-zinc-500 break-words">También pueden procesarse automáticamente con el comando <code>python manage.py enviar_recordatorios</code>.</p>
                 </div>
 
+                <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
                         <tr class="bg-zinc-50/70">
@@ -173,6 +174,7 @@
                         {% endfor %}
                     </tbody>
                 </table>
+                </div>
             </div>
 
             <!-- Bitácora por Destinatario -->
@@ -180,6 +182,7 @@
                 <div class="p-4 border-b border-zinc-200">
                     <h4 class="text-sm font-semibold text-zinc-900">Registro Detallado de Despachos por Miembro</h4>
                 </div>
+                <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
                         <tr class="bg-zinc-50/70">
@@ -210,6 +213,7 @@
                         {% endfor %}
                     </tbody>
                 </table>
+                </div>
             </div>
         </div>
     </div>

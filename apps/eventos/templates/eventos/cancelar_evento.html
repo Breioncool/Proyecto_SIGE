@@ -11,7 +11,7 @@
         </a>
     </div>
 
-    <div class="bg-white border border-red-200 rounded-xl p-6 relative overflow-hidden shadow-sm">
+    <div class="bg-white border border-red-200 rounded-xl p-4 sm:p-6 relative overflow-hidden shadow-sm">
         <div class="absolute top-0 left-0 w-1 h-full bg-red-500"></div>
         <h2 class="text-xl font-semibold text-zinc-900 mb-2">Cancelar Evento</h2>
         <p class="text-sm text-zinc-600 mb-6">
@@ -37,11 +37,11 @@
                 {% endif %}
             </div>
 
-            <div class="pt-4 mt-6 border-t border-zinc-100 flex items-center justify-end gap-3">
-                <a href="{% url 'detalle_evento' id=evento.id %}" class="bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 rounded-lg text-sm px-3.5 py-2 font-medium transition-colors">
+            <div class="pt-4 mt-6 border-t border-zinc-100 flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2.5 sm:gap-3">
+                <a href="{% url 'detalle_evento' id=evento.id %}" class="w-full sm:w-auto text-center bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 rounded-lg text-sm px-3.5 py-2 font-medium transition-colors">
                     Volver
                 </a>
-                <button type="submit" class="bg-red-600 text-white hover:bg-red-700 rounded-lg text-sm px-3.5 py-2 font-medium transition-colors flex items-center gap-2">
+                <button type="submit" class="w-full sm:w-auto justify-center bg-red-600 text-white hover:bg-red-700 rounded-lg text-sm px-3.5 py-2 font-medium transition-colors flex items-center gap-2">
                     <i data-lucide="x-circle" class="w-4 h-4"></i>
                     Confirmar Cancelación
                 </button>
